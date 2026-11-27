@@ -1,0 +1,744 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FocusGuard - Phòng Thi Trực Tuyến</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/camera_utils/camera_utils.js" crossorigin="anonymous"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/face_mesh/face_mesh.js" crossorigin="anonymous"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/drawing_utils/drawing_utils.js" crossorigin="anonymous"></script>
+    <script src="/socket.io/socket.io.js"></script>
+
+    <style>
+        :root {
+            --bg-page: #f1f5f9;
+            --bg-card: #ffffff;
+            --text-main: #0f172a;
+            --text-muted: #64748b;
+            --primary: #4f46e5;
+            --primary-hover: #4338ca;
+            --primary-soft: #eef2ff;
+            --border: #e2e8f0;
+            --success: #16a34a;
+            --success-hover: #15803d;
+            --danger: #dc2626;
+            --radius-lg: 16px;
+            --radius-md: 12px;
+            --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.06);
+            --shadow-md: 0 10px 30px -5px rgba(15, 23, 42, 0.08);
+        }
+
+        * { box-sizing: border-box; }
+
+        body {
+            font-family: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
+            background: radial-gradient(circle at top left, #eef2ff 0%, #f8fafc 45%, #f1f5f9 100%);
+            color: var(--text-main);
+            margin: 0;
+            padding: 24px 16px 48px;
+            min-height: 100vh;
+            line-height: 1.5;
+        }
+
+        .exam-wrapper {
+            max-width: 920px;
+            margin: 0 auto;
+            background: var(--bg-card);
+            padding: 28px 32px;
+            border-radius: var(--radius-lg);
+            border: 1px solid var(--border);
+            box-shadow: var(--shadow-md);
+        }
+
+        .exam-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 16px;
+            margin-bottom: 24px;
+            flex-wrap: wrap;
+            border-bottom: 1px solid var(--border);
+            padding-bottom: 18px;
+        }
+
+        .brand-group {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .brand-icon {
+            width: 42px;
+            height: 42px;
+            border-radius: 12px;
+            background: linear-gradient(135deg, #4f46e5, #2563eb);
+            color: white;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            box-shadow: 0 4px 12px rgba(79, 70, 229, 0.25);
+        }
+
+        .exam-title {
+            margin: 0;
+            font-size: 20px;
+            font-weight: 800;
+            letter-spacing: -0.02em;
+            color: var(--text-main);
+        }
+
+        .room-pill {
+            background: #fef3c7;
+            color: #92400e;
+            border: 1px solid #fde68a;
+            padding: 6px 12px;
+            border-radius: 999px;
+            font-size: 12.5px;
+            font-weight: 700;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .header-actions {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .student-badge {
+            background: var(--primary-soft);
+            color: var(--primary);
+            border: 1px solid #c7d2fe;
+            padding: 7px 14px;
+            border-radius: 999px;
+            font-size: 13.5px;
+            font-weight: 600;
+        }
+
+        .btn-logout {
+            background: #f1f5f9;
+            color: #475569;
+            border: 1px solid var(--border);
+            padding: 8px 14px;
+            border-radius: 10px;
+            font-weight: 600;
+            font-size: 13.5px;
+            cursor: pointer;
+            transition: all 0.15s ease;
+        }
+        .btn-logout:hover {
+            background: #e2e8f0;
+            color: var(--text-main);
+        }
+
+        #exam-container {
+            color: var(--text-muted);
+            font-size: 15px;
+        }
+
+        .question-card {
+            margin-bottom: 18px;
+            padding: 20px 22px;
+            background: #f8fafc;
+            border-radius: var(--radius-md);
+            border: 1px solid var(--border);
+            border-left: 4px solid var(--primary);
+            transition: box-shadow 0.15s ease;
+        }
+        .question-card:hover {
+            box-shadow: var(--shadow-sm);
+        }
+        .question-card p {
+            margin: 0 0 14px 0;
+            font-size: 15.5px;
+            color: var(--text-main);
+            font-weight: 500;
+        }
+        .question-card label {
+            display: flex !important;
+            align-items: center;
+            gap: 10px;
+            padding: 10px 14px;
+            margin: 8px 0 !important;
+            background: #ffffff;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 14.5px;
+            color: #334155;
+            transition: all 0.15s ease;
+        }
+        .question-card label:hover {
+            border-color: #a5b4fc;
+            background: #f5f7ff;
+        }
+        .question-card label:has(input:checked) {
+            border-color: var(--primary);
+            background: var(--primary-soft);
+            color: #312e81;
+            font-weight: 600;
+        }
+        .question-card input[type="radio"] {
+            accent-color: var(--primary);
+            width: 17px;
+            height: 17px;
+            margin: 0;
+            cursor: pointer;
+        }
+
+        .submit-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 14px;
+            margin-top: 28px;
+            padding-top: 20px;
+            border-top: 1px solid var(--border);
+            flex-wrap: wrap;
+        }
+        .btn-submit-exam {
+            background: linear-gradient(135deg, #16a34a, #15803d);
+            color: white;
+            border: none;
+            padding: 12px 26px;
+            border-radius: 10px;
+            font-weight: 700;
+            font-size: 15px;
+            cursor: pointer;
+            box-shadow: 0 4px 12px rgba(22, 163, 74, 0.25);
+            transition: transform 0.15s ease, box-shadow 0.15s ease;
+        }
+        .btn-submit-exam:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 6px 16px rgba(22, 163, 74, 0.32);
+        }
+        .submit-status {
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--success-hover);
+        }
+
+        /* Ẩn phần tử video/canvas khỏi giao diện nhưng vẫn giữ trong DOM để AI xử lý ngầm */
+        .hidden-monitor { position: fixed; width: 1px; height: 1px; opacity: 0; pointer-events: none; overflow: hidden; left: -9999px; top: -9999px; }
+
+        #login-modal {
+            position: fixed;
+            inset: 0;
+            background: rgba(15, 23, 42, 0.72);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            z-index: 10000;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 16px;
+        }
+
+        .login-box {
+            background: #ffffff;
+            padding: 32px 28px 28px;
+            border-radius: 20px;
+            width: 440px;
+            max-width: 100%;
+            text-align: center;
+            box-shadow: 0 24px 48px -12px rgba(15, 23, 42, 0.35);
+            border: 1px solid rgba(255, 255, 255, 0.4);
+        }
+
+        .login-title {
+            margin: 0 0 10px 0;
+            font-size: 21px;
+            font-weight: 800;
+            color: var(--text-main);
+            letter-spacing: -0.02em;
+        }
+
+        .login-hint {
+            color: var(--text-muted);
+            font-size: 13.5px;
+            margin: 0 0 18px 0;
+            line-height: 1.5;
+        }
+
+        .form-field {
+            text-align: left;
+            margin-bottom: 12px;
+        }
+        .form-field label {
+            display: block;
+            font-size: 12.5px;
+            font-weight: 600;
+            color: #475569;
+            margin-bottom: 5px;
+        }
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1.4fr;
+            gap: 10px;
+        }
+
+        .login-box input {
+            width: 100%;
+            padding: 11px 13px;
+            border: 1px solid #cbd5e1;
+            border-radius: 10px;
+            font-size: 14px;
+            font-family: inherit;
+            color: var(--text-main);
+            background: #f8fafc;
+            transition: all 0.15s ease;
+        }
+        .login-box input:focus {
+            outline: none;
+            background: #ffffff;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.15);
+        }
+
+        .login-box button.submit-auth {
+            background: linear-gradient(135deg, #4f46e5, #2563eb);
+            color: white;
+            border: none;
+            padding: 13px 20px;
+            font-weight: 700;
+            border-radius: 10px;
+            cursor: pointer;
+            width: 100%;
+            margin-top: 8px;
+            font-size: 15px;
+            box-shadow: 0 6px 16px rgba(79, 70, 229, 0.28);
+            transition: transform 0.15s ease, box-shadow 0.15s ease;
+        }
+        .login-box button.submit-auth:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 8px 20px rgba(79, 70, 229, 0.35);
+        }
+
+        .auth-error {
+            color: var(--danger);
+            font-size: 13px;
+            font-weight: 500;
+            margin-top: 10px;
+            min-height: 18px;
+        }
+
+        @media (max-width: 600px) {
+            .exam-wrapper { padding: 20px 16px; }
+            .form-row { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+
+    <div id="login-modal">
+        <div class="login-box">
+            <h3 class="login-title">🎓 Đăng Nhập Phòng Thi</h3>
+            <div class="room-pill" id="modal-room-pill" style="margin-bottom: 12px;">Đang kết nối phòng...</div>
+            <p class="login-hint">Nhập <b>SBD</b>, <b>Mật khẩu</b> và thông tin cá nhân để bắt đầu làm bài. Thoát ra hoặc tải lại trang đều cần đăng nhập lại.</p>
+
+            <div class="form-field">
+                <label for="input-sbd">Số báo danh (SBD)</label>
+                <input type="text" id="input-sbd" placeholder="VD: P1-01" autocomplete="off" required>
+            </div>
+            <div class="form-field">
+                <label for="input-password">Mật khẩu</label>
+                <input type="password" id="input-password" placeholder="Nhập mật khẩu thí sinh" autocomplete="new-password" required>
+            </div>
+            <div class="form-field">
+                <label for="input-name">Họ và tên thí sinh</label>
+                <input type="text" id="input-name" placeholder="VD: Nguyễn Văn An" autocomplete="off" required>
+            </div>
+            <div class="form-row">
+                <div class="form-field">
+                    <label for="input-class">Lớp</label>
+                    <input type="text" id="input-class" placeholder="VD: 12A1" value="12A1" autocomplete="off">
+                </div>
+                <div class="form-field">
+                    <label for="input-school">Trường</label>
+                    <input type="text" id="input-school" placeholder="VD: THPT Chuyên" value="THPT Chuyên" autocomplete="off">
+                </div>
+            </div>
+
+            <button type="button" class="submit-auth" id="auth-submit-btn" onclick="submitAuth()">Vào Phòng Thi</button>
+            <div class="auth-error" id="auth-error"></div>
+        </div>
+    </div>
+
+    <div class="exam-wrapper">
+        <div class="exam-header">
+            <div class="brand-group">
+                <div class="brand-icon">📝</div>
+                <div>
+                    <h2 class="exam-title">Đề Thi Trực Tuyến</h2>
+                </div>
+                <span class="room-pill" id="header-room-pill">Phòng: ...</span>
+            </div>
+            <div class="header-actions">
+                <span class="student-badge" id="student-info-badge">Chưa đăng nhập</span>
+                <button type="button" class="btn-logout" onclick="logoutStudent()">Đăng xuất</button>
+            </div>
+        </div>
+
+        <div id="exam-container">Vui lòng đăng nhập và điền thông tin để tải đề thi...</div>
+
+        <div class="submit-bar">
+            <span class="submit-status" id="submit-status"></span>
+            <button type="button" class="btn-submit-exam" onclick="submitSampleExam()">Nộp bài làm mẫu</button>
+        </div>
+    </div>
+
+    <!-- Xử lý camera & AI ngầm không hiển thị UI camera hoặc bộ đếm -->
+    <div class="hidden-monitor" aria-hidden="true">
+        <video id="webcam" autoplay playsinline></video>
+        <canvas id="output_canvas" width="480" height="360"></canvas>
+    </div>
+
+    <script>
+        const socket = io({
+            secure: window.location.protocol === 'https:'
+        });
+        const sessionKey = `focusguard_student_${window.location.port || 'default'}`;
+
+        function getVietnamIsoString() {
+            const now = new Date();
+            const parts = new Intl.DateTimeFormat('en-CA', {
+                timeZone: 'Asia/Ho_Chi_Minh',
+                year: 'numeric',
+                month: '2-digit',
+                day: '2-digit',
+                hour: '2-digit',
+                minute: '2-digit',
+                second: '2-digit',
+                hour12: false
+            }).formatToParts(now);
+            const map = {};
+            for (const p of parts) {
+                if (p.type !== 'literal') map[p.type] = p.value;
+            }
+            return `${map.year}-${map.month}-${map.day}T${map.hour}:${map.minute}:${map.second}+07:00`;
+        }
+
+        function clearStoredSession() {
+            sessionStorage.removeItem(sessionKey);
+            localStorage.removeItem(sessionKey);
+        }
+
+        clearStoredSession();
+        window.addEventListener('pagehide', clearStoredSession);
+        window.addEventListener('beforeunload', clearStoredSession);
+
+        let student = null;
+        let currentExam = [];
+
+        async function loadRoomInfo() {
+            try {
+                const res = await fetch('/api/room-info');
+                const info = await res.json();
+                const schemeLabel = (info.protocol || window.location.protocol.replace(':', '')).toUpperCase();
+                document.getElementById('header-room-pill').innerText = `🏫 ${info.room_code} (:${info.port} • ${schemeLabel})`;
+                document.getElementById('modal-room-pill').innerText = `🏫 ${info.room_code} • Cổng ${info.port} (${schemeLabel})`;
+            } catch (e) {
+                document.getElementById('header-room-pill').innerText = `Cổng ${window.location.port || 443}`;
+            }
+        }
+        loadRoomInfo();
+
+        function updateStudentBadge() {
+            const badge = document.getElementById('student-info-badge');
+            if (student && student.student_id) {
+                badge.innerText = `👤 ${student.student_name} (${student.student_id})`;
+            } else {
+                badge.innerText = 'Chưa đăng nhập';
+            }
+        }
+
+        function resetExamState() {
+            currentExam = [];
+            violations = { unfocused: 0, absent: 0, tab: 0 };
+            streakFrames = { unfocused: 0, absent: 0 };
+            isCurrentlyViolating = { unfocused: false, absent: false };
+            document.getElementById('submit-status').innerText = '';
+            document.getElementById('exam-container').innerHTML = 'Vui lòng đăng nhập và điền thông tin để tải đề thi...';
+        }
+
+        async function submitAuth() {
+            const sbd = document.getElementById('input-sbd').value.trim();
+            const password = document.getElementById('input-password').value;
+            const name = document.getElementById('input-name').value.trim();
+            const className = document.getElementById('input-class').value.trim();
+            const schoolName = document.getElementById('input-school').value.trim();
+            const errEl = document.getElementById('auth-error');
+            errEl.innerText = '';
+
+            if (!sbd || !password) {
+                errEl.innerText = 'Vui lòng nhập đầy đủ SBD và mật khẩu!';
+                return;
+            }
+
+            try {
+                const res = await fetch('/api/student/auth', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        student_id: sbd,
+                        password: password,
+                        student_name: name,
+                        student_class: className,
+                        student_school: schoolName
+                    })
+                });
+                const data = await res.json();
+                if (!data.success) {
+                    errEl.innerText = data.message || 'Xác thực thất bại!';
+                    return;
+                }
+
+                student = data.student;
+                document.getElementById('login-modal').style.display = 'none';
+                updateStudentBadge();
+                initSocketAndExam(student);
+            } catch (e) {
+                errEl.innerText = 'Không thể kết nối tới máy chủ xác thực!';
+            }
+        }
+
+        function logoutStudent() {
+            clearStoredSession();
+            student = null;
+            document.getElementById('input-sbd').value = '';
+            document.getElementById('input-password').value = '';
+            document.getElementById('input-name').value = '';
+            document.getElementById('auth-error').innerText = '';
+            updateStudentBadge();
+            resetExamState();
+            document.getElementById('login-modal').style.display = 'flex';
+        }
+
+        function initSocketAndExam(studentData) {
+            socket.emit('join_session', { role: 'student', ...studentData });
+            loadExam();
+        }
+
+        let violations = { unfocused: 0, absent: 0, tab: 0 };
+        let streakFrames = { unfocused: 0, absent: 0 };
+        let isCurrentlyViolating = { unfocused: false, absent: false };
+        let lastViolationTime = 0;
+        const DEBOUNCE_DELAY = 4000; // Delay 4 giây (4000ms)
+        const CONFIRM_FRAMES = 6; // Yêu cầu xuất hiện liên tục 6 frame để tránh báo nhầm
+
+        document.addEventListener("visibilitychange", () => {
+            if (document.hidden && student) {
+                violations.tab++;
+                triggerViolation("CHỐNG GIAN LẬN TAB", "Thí sinh đã chuyển tab hoặc thu nhỏ trình duyệt khỏi bài thi!");
+            }
+        });
+
+        async function loadExam() {
+            if (!student || !student.student_id) return;
+            try {
+                const res = await fetch(`/api/get-exam/${student.student_id}`);
+                const data = await res.json();
+                if (data.success) {
+                    currentExam = data.exam || [];
+                    renderExam(currentExam);
+                } else {
+                    document.getElementById('exam-container').innerHTML = `<p style="color:red;">${data.message}</p>`;
+                }
+            } catch (e) {
+                document.getElementById('exam-container').innerHTML = `<p style="color:red;">Không thể tải đề thi từ server.</p>`;
+            }
+        }
+
+        function renderExam(examList) {
+            const container = document.getElementById('exam-container');
+            container.innerHTML = examList.map((q, idx) => {
+                const saved = student
+                    ? localStorage.getItem(`answer_${window.location.port || 'default'}_${student.student_id}_${q.id}`)
+                    : null;
+                return `
+                    <div class="question-card">
+                        <p><b>Câu ${idx + 1}:</b> ${q.question}</p>
+                        ${q.options.map((opt) => {
+                            const checked = saved === opt ? 'checked' : '';
+                            return `
+                                <label style="display: block; margin: 6px 0; cursor: pointer;">
+                                    <input type="radio" name="q_${q.id}" value="${opt}" ${checked} onchange="saveAnswer(${q.id}, '${opt.replace(/'/g, "\\'")}')"> ${opt}
+                                </label>
+                            `;
+                        }).join('')}
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function saveAnswer(questionId, answer) {
+            if (!student) return;
+            localStorage.setItem(`answer_${window.location.port || 'default'}_${student.student_id}_${questionId}`, answer);
+        }
+
+        function submitSampleExam() {
+            if (!student) {
+                alert("Vui lòng đăng nhập trước khi nộp bài!");
+                return;
+            }
+
+            let answeredCount = 0;
+            const answersPayload = currentExam.map((q) => {
+                const selected = document.querySelector(`input[name="q_${q.id}"]:checked`);
+                if (selected) answeredCount++;
+                return {
+                    question_id: q.id,
+                    question: q.question,
+                    selected_answer: selected ? selected.value : null
+                };
+            });
+
+            localStorage.setItem(
+                `submitted_exam_${window.location.port || 'default'}_${student.student_id}`,
+                JSON.stringify({
+                    student_id: student.student_id,
+                    student_name: student.student_name,
+                    answered_count: answeredCount,
+                    total_questions: currentExam.length,
+                    answers: answersPayload,
+                    submitted_at: getVietnamIsoString()
+                })
+            );
+
+            const statusEl = document.getElementById('submit-status');
+            statusEl.innerText = `✅ Đã ghi nhận bài làm mẫu (${answeredCount}/${currentExam.length} câu đã chọn).`;
+            alert(`Đã nộp bài làm mẫu thành công (${answeredCount}/${currentExam.length} câu).`);
+        }
+
+        const videoElement = document.getElementById('webcam');
+        function captureSnapshot() {
+            try {
+                if (!videoElement.srcObject || videoElement.readyState < 2) return "";
+                const canvas = document.createElement('canvas');
+                canvas.width = 320;
+                canvas.height = 240;
+                const ctx = canvas.getContext('2d');
+                ctx.drawImage(videoElement, 0, 0, canvas.width, canvas.height);
+                return canvas.toDataURL('image/jpeg', 0.75);
+            } catch (err) {
+                return "";
+            }
+        }
+
+        function triggerViolation(type, details) {
+            if (!student) return;
+            let now = Date.now();
+            if (type !== "CHỐNG GIAN LẬN TAB" && now - lastViolationTime < DEBOUNCE_DELAY) return;
+            lastViolationTime = now;
+
+            const snapshotData = captureSnapshot();
+
+            socket.emit('send_violation', {
+                student_id: student.student_id,
+                student_name: `${student.student_name} (${student.student_class})`,
+                violation_type: type,
+                details: details,
+                snapshot: snapshotData
+            });
+        }
+
+        const canvasElement = document.getElementById('output_canvas');
+        const canvasCtx = canvasElement.getContext('2d');
+        const NOSE_TIP = 1, LEFT_CHEEK = 234, RIGHT_CHEEK = 454;
+
+        function onResults(results) {
+            canvasCtx.save();
+            canvasCtx.clearRect(0, 0, canvasElement.width, canvasElement.height);
+            canvasCtx.drawImage(results.image, 0, 0, canvasElement.width, canvasElement.height);
+
+            // Chỉ chấm vi phạm khi thí sinh đã đăng nhập vào phiên thi
+            if (!student) {
+                streakFrames = { unfocused: 0, absent: 0 };
+                canvasCtx.restore();
+                return;
+            }
+
+            if (results.multiFaceLandmarks && results.multiFaceLandmarks.length > 0) {
+                streakFrames.absent = 0;
+                isCurrentlyViolating.absent = false;
+
+                const primaryFace = results.multiFaceLandmarks[0];
+                const nose = primaryFace[NOSE_TIP];
+                const lCheek = primaryFace[LEFT_CHEEK];
+                const rCheek = primaryFace[RIGHT_CHEEK];
+
+                const cheekSpan = Math.max(Math.abs(rCheek.x - lCheek.x), 0.08);
+                const headYawRatio = (Math.abs(nose.x - lCheek.x) - Math.abs(nose.x - rCheek.x)) / cheekSpan;
+                const headY = nose.y;
+
+                const isUnfocused = (headY > 0.85 || headY < 0.35 || Math.abs(headYawRatio) > 0.38);
+
+                if (isUnfocused) {
+                    streakFrames.unfocused++;
+                    if (streakFrames.unfocused >= CONFIRM_FRAMES && !isCurrentlyViolating.unfocused) {
+                        violations.unfocused++;
+                        isCurrentlyViolating.unfocused = true;
+                        triggerViolation("KHÔNG TẬP TRUNG", "Thí sinh quay đầu hoặc rời mắt khỏi màn hình.");
+                    }
+                } else {
+                    streakFrames.unfocused = 0;
+                    isCurrentlyViolating.unfocused = false;
+                }
+            } else {
+                streakFrames.unfocused = 0;
+                isCurrentlyViolating.unfocused = false;
+
+                streakFrames.absent++;
+                if (streakFrames.absent >= CONFIRM_FRAMES && !isCurrentlyViolating.absent) {
+                    violations.absent++;
+                    isCurrentlyViolating.absent = true;
+                    triggerViolation("RỜI KHUNG HÌNH", "Thí sinh rời khỏi vị trí hoặc che camera.");
+                }
+            }
+            canvasCtx.restore();
+        }
+
+        const faceMesh = new FaceMesh({ locateFile: (file) => `https://cdn.jsdelivr.net/npm/@mediapipe/face_mesh/${file}` });
+        faceMesh.setOptions({ maxNumFaces: 1, refineLandmarks: true, minDetectionConfidence: 0.5, minTrackingConfidence: 0.5 });
+        faceMesh.onResults(onResults);
+
+        async function initWebcam() {
+            if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+                console.warn("Trình duyệt không hỗ trợ mediaDevices.getUserMedia.");
+                return;
+            }
+
+            try {
+                const stream = await navigator.mediaDevices.getUserMedia({
+                    video: { width: { ideal: 480 }, height: { ideal: 360 }, facingMode: "user" },
+                    audio: false
+                });
+                videoElement.srcObject = stream;
+                await videoElement.play();
+
+                const camera = new Camera(videoElement, {
+                    onFrame: async () => {
+                        if (videoElement.readyState >= 2) {
+                            await faceMesh.send({ image: videoElement });
+                        }
+                    },
+                    width: 480,
+                    height: 360
+                });
+                await camera.start();
+            } catch (err) {
+                console.warn("Camera nền chưa thể khởi động:", err);
+            }
+        }
+
+        initWebcam();
+    </script>
+</body>
+</html>

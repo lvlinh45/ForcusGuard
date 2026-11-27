@@ -1,0 +1,756 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FocusGuard - Dashboard Giám Thị</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script src="/socket.io/socket.io.js"></script>
+    <style>
+        :root {
+            --bg-page: #f1f5f9;
+            --bg-card: #ffffff;
+            --text-main: #0f172a;
+            --text-muted: #64748b;
+            --primary: #4f46e5;
+            --primary-soft: #eef2ff;
+            --border: #e2e8f0;
+            --radius-lg: 16px;
+            --radius-md: 12px;
+            --shadow-sm: 0 2px 8px rgba(15, 23, 42, 0.05);
+            --shadow-md: 0 10px 30px -5px rgba(15, 23, 42, 0.08);
+        }
+
+        * { box-sizing: border-box; }
+
+        body {
+            font-family: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
+            background: radial-gradient(circle at top left, #eef2ff 0%, #f8fafc 45%, #f1f5f9 100%);
+            margin: 0;
+            padding: 24px 20px 48px;
+            color: var(--text-main);
+            min-height: 100vh;
+            line-height: 1.5;
+        }
+
+        .dashboard-container {
+            max-width: 1320px;
+            margin: 0 auto;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 16px;
+            flex-wrap: wrap;
+            margin-bottom: 20px;
+            background: var(--bg-card);
+            padding: 18px 24px;
+            border-radius: var(--radius-lg);
+            border: 1px solid var(--border);
+            box-shadow: var(--shadow-sm);
+        }
+
+        .brand-group {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .brand-icon {
+            width: 42px;
+            height: 42px;
+            border-radius: 12px;
+            background: linear-gradient(135deg, #0f172a, #334155);
+            color: white;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            box-shadow: 0 4px 12px rgba(15, 23, 42, 0.2);
+        }
+
+        .header h2 {
+            margin: 0;
+            font-size: 19px;
+            font-weight: 800;
+            letter-spacing: -0.02em;
+        }
+
+        .room-pill {
+            background: #fef3c7;
+            color: #92400e;
+            border: 1px solid #fde68a;
+            padding: 6px 12px;
+            border-radius: 999px;
+            font-size: 12.5px;
+            font-weight: 700;
+        }
+
+        .admin-pill {
+            background: var(--primary-soft);
+            color: var(--primary);
+            border: 1px solid #c7d2fe;
+            padding: 6px 12px;
+            border-radius: 999px;
+            font-size: 12.5px;
+            font-weight: 700;
+        }
+
+        .btn-group {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+
+        .btn-excel, .btn-reset-excel, .btn-refresh, .btn-reset, .btn-logout {
+            padding: 9px 14px;
+            border: none;
+            border-radius: 10px;
+            font-weight: 600;
+            cursor: pointer;
+            font-size: 13.5px;
+            font-family: inherit;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            text-decoration: none;
+            transition: transform 0.12s ease, filter 0.15s ease, box-shadow 0.15s ease;
+        }
+        .btn-excel:hover, .btn-reset-excel:hover, .btn-refresh:hover, .btn-reset:hover, .btn-logout:hover {
+            transform: translateY(-1px);
+            filter: brightness(0.96);
+        }
+
+        .btn-excel { background: #16a34a; color: white; box-shadow: 0 2px 8px rgba(22, 163, 74, 0.22); }
+        .btn-reset-excel { background: #fffbeb; color: #b45309; border: 1px solid #fde68a; }
+        .btn-refresh { background: #eff6ff; color: #1d4ed8; border: 1px solid #bfdbfe; }
+        .btn-reset { background: #fef2f2; color: #dc2626; border: 1px solid #fecaca; }
+        .btn-logout { background: #f1f5f9; color: #475569; border: 1px solid var(--border); }
+
+        /* Segmented Navigation Tabs */
+        .nav-tabs {
+            display: inline-flex;
+            gap: 6px;
+            margin-bottom: 18px;
+            background: #e2e8f0;
+            padding: 5px;
+            border-radius: 12px;
+            flex-wrap: wrap;
+        }
+        .tab-btn {
+            background: transparent;
+            color: #475569;
+            border: none;
+            padding: 10px 18px;
+            border-radius: 9px;
+            font-size: 13.5px;
+            font-weight: 700;
+            font-family: inherit;
+            cursor: pointer;
+            transition: all 0.15s ease;
+        }
+        .tab-btn:hover { color: var(--text-main); }
+        .tab-btn.active {
+            background: #ffffff;
+            color: var(--primary);
+            box-shadow: 0 2px 6px rgba(15, 23, 42, 0.08);
+        }
+
+        .tab-panel { display: none; }
+        .tab-panel.active { display: block; }
+
+        .content-card {
+            background: var(--bg-card);
+            padding: 24px;
+            border-radius: var(--radius-lg);
+            border: 1px solid var(--border);
+            box-shadow: var(--shadow-md);
+        }
+
+        .card-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 14px;
+            flex-wrap: wrap;
+            margin-bottom: 16px;
+        }
+        .card-top h3 {
+            margin: 0;
+            font-size: 17px;
+            font-weight: 700;
+            color: var(--text-main);
+        }
+
+        .search-box {
+            width: 100%;
+            max-width: 380px;
+            padding: 10px 14px;
+            border: 1px solid #cbd5e1;
+            border-radius: 10px;
+            font-size: 14px;
+            font-family: inherit;
+            background: #f8fafc;
+            transition: all 0.15s ease;
+        }
+        .search-box:focus {
+            outline: none;
+            background: #ffffff;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.14);
+        }
+
+        .table-responsive {
+            overflow-x: auto;
+            border: 1px solid var(--border);
+            border-radius: var(--radius-md);
+        }
+
+        table { width: 100%; border-collapse: collapse; }
+        th, td {
+            padding: 13px 16px;
+            text-align: left;
+            border-bottom: 1px solid var(--border);
+            vertical-align: middle;
+            font-size: 14px;
+        }
+        tbody tr:last-child td { border-bottom: none; }
+        tbody tr:hover { background: #f8fafc; }
+        th {
+            background: #f8fafc;
+            color: #475569;
+            font-size: 12.5px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.03em;
+        }
+        th.col-snapshot, td.col-snapshot { min-width: 190px; }
+        tr.new-row { background-color: #fef2f2; transition: background 2s ease; }
+
+        .badge {
+            padding: 5px 10px;
+            border-radius: 999px;
+            color: #9a3412;
+            font-size: 12px;
+            font-weight: 700;
+            background: #ffedd5;
+            border: 1px solid #fed7aa;
+            display: inline-block;
+        }
+        .status-active {
+            padding: 5px 11px;
+            border-radius: 999px;
+            font-size: 12px;
+            font-weight: 700;
+            background: #dcfce7;
+            color: #166534;
+            border: 1px solid #bbf7d0;
+            display: inline-block;
+        }
+
+        /* Ảnh bằng chứng */
+        .snapshot-img {
+            width: 168px;
+            height: 120px;
+            object-fit: cover;
+            border-radius: 10px;
+            cursor: pointer;
+            border: 2px solid var(--border);
+            box-shadow: var(--shadow-sm);
+            transition: transform 0.2s ease, border-color 0.2s ease;
+            display: block;
+        }
+        .snapshot-img:hover {
+            transform: scale(1.04);
+            border-color: var(--primary);
+        }
+
+        /* Modal đăng nhập Giám thị */
+        #admin-login-modal {
+            position: fixed;
+            inset: 0;
+            background: rgba(15, 23, 42, 0.72);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            z-index: 10000;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 16px;
+        }
+        .login-box {
+            background: #ffffff;
+            padding: 32px 28px;
+            border-radius: 20px;
+            width: 410px;
+            max-width: 100%;
+            text-align: center;
+            box-shadow: 0 24px 48px -12px rgba(15, 23, 42, 0.35);
+        }
+        .login-box h3 {
+            margin: 0 0 10px 0;
+            font-size: 21px;
+            font-weight: 800;
+        }
+        .login-hint {
+            color: var(--text-muted);
+            font-size: 13.5px;
+            margin: 0 0 18px 0;
+            line-height: 1.5;
+        }
+        .login-box input {
+            width: 100%;
+            padding: 11px 13px;
+            margin: 6px 0;
+            border: 1px solid #cbd5e1;
+            border-radius: 10px;
+            font-size: 14px;
+            font-family: inherit;
+            background: #f8fafc;
+            transition: all 0.15s ease;
+        }
+        .login-box input:focus {
+            outline: none;
+            background: #ffffff;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.15);
+        }
+        .login-box button {
+            background: linear-gradient(135deg, #0f172a, #1e293b);
+            color: white;
+            border: none;
+            padding: 13px 20px;
+            font-weight: 700;
+            border-radius: 10px;
+            cursor: pointer;
+            width: 100%;
+            margin-top: 12px;
+            font-size: 15px;
+            transition: transform 0.15s ease;
+        }
+        .login-box button:hover { transform: translateY(-1px); }
+        .login-error { color: #dc2626; font-size: 13px; font-weight: 500; margin-top: 10px; min-height: 18px; }
+
+        /* Phóng to ảnh */
+        #imageModal {
+            display: none;
+            position: fixed;
+            z-index: 9999;
+            inset: 0;
+            background-color: rgba(15, 23, 42, 0.88);
+            backdrop-filter: blur(6px);
+            align-items: center;
+            justify-content: center;
+            padding: 24px;
+        }
+        #modalImage {
+            width: 82vw;
+            max-width: 1120px;
+            max-height: 88vh;
+            object-fit: contain;
+            border-radius: 14px;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.65);
+            background: #0f172a;
+        }
+        .close-btn {
+            position: absolute;
+            top: 20px;
+            right: 32px;
+            color: #fff;
+            font-size: 42px;
+            line-height: 1;
+            cursor: pointer;
+            opacity: 0.85;
+        }
+        .close-btn:hover { opacity: 1; }
+    </style>
+</head>
+<body>
+
+    <!-- Màn hình đăng nhập bắt buộc trước khi xem dữ liệu giám sát -->
+    <div id="admin-login-modal">
+        <div class="login-box">
+            <h3>🔐 Đăng Nhập Giám Thị</h3>
+            <div class="room-pill" id="modal-room-pill" style="margin-bottom: 12px; display: inline-block;">Đang kết nối phòng...</div>
+            <p class="login-hint">Vui lòng đăng nhập tài khoản giám thị để mở màn hình giám sát phòng thi.</p>
+
+            <input type="text" id="admin-username" placeholder="Tên đăng nhập (VD: admin)" autocomplete="username">
+            <input type="password" id="admin-password" placeholder="Mật khẩu giám thị" autocomplete="current-password">
+
+            <button type="button" onclick="submitAdminLogin()">Đăng Nhập Giám Sát</button>
+            <div class="login-error" id="admin-login-error"></div>
+        </div>
+    </div>
+
+    <div class="dashboard-container">
+        <div class="header">
+            <div class="brand-group">
+                <div class="brand-icon">🛡️</div>
+                <h2>FocusGuard Dashboard</h2>
+                <span class="room-pill" id="room-pill">Phòng: ...</span>
+                <span class="admin-pill" id="admin-badge">Chưa đăng nhập</span>
+            </div>
+            <div class="btn-group">
+                <a id="excel-link-btn" href="https://docs.google.com/spreadsheets/d/1KU5aP2RHQDYKN-AHcLhqjtcHMeDHgzWZKUEgd3sPnuw/edit?usp=sharing" target="_blank" rel="noopener noreferrer" class="btn-excel">📊 Mở Sheet</a>
+                <button type="button" class="btn-reset-excel" onclick="resetExcelData()">🧹 Reset Excel</button>
+                <button type="button" class="btn-refresh" onclick="loadAllData()">↻ Tải lại</button>
+                <button type="button" class="btn-reset" onclick="resetSystemData()">🔄 Reset Dữ Liệu</button>
+                <button type="button" class="btn-logout" onclick="logoutAdmin()">Đăng xuất</button>
+            </div>
+        </div>
+
+        <div class="nav-tabs" role="tablist">
+            <button type="button" class="tab-btn active" id="tab-btn-logs" onclick="switchTab('logs')">1. Nhật ký vi phạm (<span id="log-count">0</span>)</button>
+            <button type="button" class="tab-btn" id="tab-btn-students" onclick="switchTab('students')">2. Danh sách thí sinh (<span id="student-count">0</span>)</button>
+        </div>
+
+        <!-- Mục 1: Nhật ký vi phạm -->
+        <section id="panel-logs" class="tab-panel active">
+            <div class="content-card">
+                <div class="card-top">
+                    <h3>📋 Nhật Ký Vi Phạm Thời Gian Thực</h3>
+                    <input type="text" id="searchInput" class="search-box" placeholder="🔍 Tìm theo Họ tên hoặc Mã SBD..." onkeyup="filterLogs()">
+                </div>
+                <div class="table-responsive">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Thời gian (VN)</th>
+                                <th>Mã SBD</th>
+                                <th>Họ và Tên</th>
+                                <th>Loại Vi Phạm</th>
+                                <th>Chi Tiết</th>
+                                <th class="col-snapshot">Ảnh Bằng Chứng</th>
+                            </tr>
+                        </thead>
+                        <tbody id="logs-table">
+                            <tr><td colspan="6" style="text-align: center;">Vui lòng đăng nhập để xem nhật ký...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- Mục 2: Danh sách thí sinh -->
+        <section id="panel-students" class="tab-panel">
+            <div class="content-card">
+                <div class="card-top">
+                    <h3>👥 Danh Sách Thí Sinh Đã Đăng Nhập</h3>
+                </div>
+                <div class="table-responsive">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Mã SBD</th>
+                                <th>Họ và Tên</th>
+                                <th>Lớp</th>
+                                <th>Trường</th>
+                                <th>Giờ Vào Thi (VN)</th>
+                                <th>Trạng Thái</th>
+                            </tr>
+                        </thead>
+                        <tbody id="students-table">
+                            <tr><td colspan="6" style="text-align: center;">Vui lòng đăng nhập để xem danh sách thí sinh...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <div id="imageModal" onclick="this.style.display='none'">
+        <span class="close-btn">&times;</span>
+        <img id="modalImage" alt="Ảnh bằng chứng">
+    </div>
+
+    <script>
+        const socket = io({
+            secure: window.location.protocol === 'https:',
+            autoConnect: false
+        });
+
+        let isAdminAuthenticated = false;
+        let currentAdminUser = '';
+        let allStudents = [];
+        let allLogs = [];
+
+        function switchTab(tabName) {
+            document.getElementById('tab-btn-logs').classList.toggle('active', tabName === 'logs');
+            document.getElementById('tab-btn-students').classList.toggle('active', tabName === 'students');
+            document.getElementById('panel-logs').classList.toggle('active', tabName === 'logs');
+            document.getElementById('panel-students').classList.toggle('active', tabName === 'students');
+        }
+
+        function formatVietnamTime(rawTime) {
+            if (!rawTime) return '';
+            let normalized = String(rawTime).trim();
+            if (/^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}$/.test(normalized)) {
+                normalized = normalized.replace(' ', 'T') + '+07:00';
+            }
+            const d = new Date(normalized);
+            if (Number.isNaN(d.getTime())) return rawTime;
+
+            return new Intl.DateTimeFormat('vi-VN', {
+                timeZone: 'Asia/Ho_Chi_Minh',
+                hour: '2-digit',
+                minute: '2-digit',
+                second: '2-digit',
+                day: '2-digit',
+                month: '2-digit',
+                year: 'numeric',
+                hour12: false
+            }).format(d);
+        }
+
+        async function loadRoomInfo() {
+            try {
+                const res = await fetch('/api/room-info');
+                const info = await res.json();
+                const schemeLabel = (info.protocol || window.location.protocol.replace(':', '')).toUpperCase();
+                document.getElementById('room-pill').innerText = `🏫 ${info.room_code} (:${info.port} • ${schemeLabel})`;
+                document.getElementById('modal-room-pill').innerText = `🏫 ${info.room_code} • Cổng ${info.port} (${schemeLabel})`;
+            } catch (e) {
+                document.getElementById('room-pill').innerText = `Cổng ${window.location.port || 443}`;
+                document.getElementById('modal-room-pill').innerText = `Cổng ${window.location.port || 443}`;
+            }
+        }
+        loadRoomInfo();
+
+        async function submitAdminLogin() {
+            const username = document.getElementById('admin-username').value.trim();
+            const password = document.getElementById('admin-password').value;
+            const errEl = document.getElementById('admin-login-error');
+            errEl.innerText = '';
+
+            if (!username || !password) {
+                errEl.innerText = 'Vui lòng nhập đầy đủ tên đăng nhập và mật khẩu!';
+                return;
+            }
+
+            try {
+                const res = await fetch('/api/admin/login', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ username, password })
+                });
+                const data = await res.json();
+
+                if (!data.success) {
+                    errEl.innerText = data.message || 'Đăng nhập thất bại!';
+                    return;
+                }
+
+                isAdminAuthenticated = true;
+                currentAdminUser = data.username || username;
+                document.getElementById('admin-badge').innerText = `👤 Giám thị: ${currentAdminUser}`;
+                document.getElementById('admin-login-modal').style.display = 'none';
+
+                if (!socket.connected) {
+                    socket.connect();
+                } else {
+                    socket.emit('join_session', { role: 'admin', username: currentAdminUser });
+                }
+                loadAllData();
+            } catch (e) {
+                errEl.innerText = 'Không thể kết nối tới máy chủ xác thực!';
+            }
+        }
+
+        function logoutAdmin() {
+            isAdminAuthenticated = false;
+            currentAdminUser = '';
+            allStudents = [];
+            allLogs = [];
+            if (socket.connected) {
+                socket.disconnect();
+            }
+            document.getElementById('admin-badge').innerText = 'Chưa đăng nhập';
+            document.getElementById('admin-password').value = '';
+            document.getElementById('admin-login-error').innerText = '';
+            document.getElementById('log-count').innerText = '0';
+            document.getElementById('student-count').innerText = '0';
+            document.getElementById('logs-table').innerHTML = `<tr><td colspan="6" style="text-align: center;">Vui lòng đăng nhập để xem nhật ký...</td></tr>`;
+            document.getElementById('students-table').innerHTML = `<tr><td colspan="6" style="text-align: center;">Vui lòng đăng nhập để xem danh sách thí sinh...</td></tr>`;
+            document.getElementById('admin-login-modal').style.display = 'flex';
+        }
+
+        function loadStudents() {
+            if (!isAdminAuthenticated) return Promise.resolve();
+            return fetch('/api/students')
+                .then(res => res.json())
+                .then(data => {
+                    allStudents = Array.isArray(data) ? data : [];
+                    renderStudentsTable(allStudents);
+                })
+                .catch(err => {
+                    console.error('Lỗi tải danh sách thí sinh:', err);
+                });
+        }
+
+        function loadLogs() {
+            if (!isAdminAuthenticated) return Promise.resolve();
+            return fetch('/api/logs')
+                .then(res => res.json())
+                .then(data => {
+                    allLogs = Array.isArray(data) ? data : [];
+                    document.getElementById('log-count').innerText = allLogs.length;
+                    filterLogs();
+                })
+                .catch(err => {
+                    console.error('Lỗi tải nhật ký vi phạm:', err);
+                });
+        }
+
+        function loadAllData() {
+            if (!isAdminAuthenticated) return;
+            loadRoomInfo();
+            loadStudents();
+            loadLogs();
+        }
+
+        function renderStudentsTable(students) {
+            const tbody = document.getElementById('students-table');
+            document.getElementById('student-count').innerText = students.length;
+            tbody.innerHTML = '';
+
+            if (!students.length) {
+                tbody.innerHTML = `<tr><td colspan="6" style="text-align: center; color: #64748b;">Chưa có thí sinh nào đăng nhập vào phòng này.</td></tr>`;
+                return;
+            }
+
+            students.forEach(s => {
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td><b>${s.student_id || ''}</b></td>
+                    <td>${s.student_name || ''}</td>
+                    <td>${s.student_class || ''}</td>
+                    <td>${s.student_school || ''}</td>
+                    <td>${formatVietnamTime(s.login_time)}</td>
+                    <td><span class="status-active">Đang làm bài</span></td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        function renderLogsTable(logs, isNewestAdded = false) {
+            const tbody = document.getElementById('logs-table');
+            tbody.innerHTML = '';
+
+            if (!logs.length) {
+                tbody.innerHTML = `<tr><td colspan="6" style="text-align: center; color: #16a34a;">Chưa có vi phạm nào được ghi nhận.</td></tr>`;
+                return;
+            }
+
+            logs.forEach((log, index) => {
+                const tr = document.createElement('tr');
+                if (isNewestAdded && index === 0) tr.classList.add('new-row');
+
+                const snapshotHtml = log.snapshot
+                    ? `<img src="${log.snapshot}" class="snapshot-img" onclick="openModal('${log.snapshot}')" title="Bấm để phóng to">`
+                    : '<span style="color: #64748b; font-size: 13px;">Không có</span>';
+
+                tr.innerHTML = `
+                    <td>${formatVietnamTime(log.timestamp)}</td>
+                    <td><b>${log.student_id || ''}</b></td>
+                    <td>${log.student_name || ''}</td>
+                    <td><span class="badge">${log.violation_type || ''}</span></td>
+                    <td>${log.details || ''}</td>
+                    <td class="col-snapshot">${snapshotHtml}</td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        function filterLogs(isNewestAdded = false) {
+            const keyword = document.getElementById('searchInput').value.toLowerCase().trim();
+            if (!keyword) {
+                renderLogsTable(allLogs, isNewestAdded);
+                return;
+            }
+            const filtered = allLogs.filter(log => {
+                const name = (log.student_name || '').toLowerCase();
+                const id = (log.student_id || '').toLowerCase();
+                return name.includes(keyword) || id.includes(keyword);
+            });
+            renderLogsTable(filtered, false);
+        }
+
+        function openModal(imgSrc) {
+            if (!isAdminAuthenticated) return;
+            document.getElementById('modalImage').src = imgSrc;
+            document.getElementById('imageModal').style.display = 'flex';
+        }
+
+        async function resetExcelData() {
+            if (!isAdminAuthenticated) return;
+            if (!confirm('Bạn có muốn reset dữ liệu báo cáo Excel / Google Sheet không?')) return;
+
+            try {
+                const res = await fetch('/api/reset-excel', { method: 'POST' });
+                const data = await res.json();
+                if (!res.ok || !data.success) {
+                    alert(data.message || 'Không thể reset dữ liệu Excel!');
+                    return;
+                }
+                allLogs = [];
+                document.getElementById('log-count').innerText = '0';
+                renderLogsTable([]);
+                alert(data.message || 'Đã reset báo cáo Excel thành công!');
+            } catch (e) {
+                alert('Không thể kết nối tới máy chủ để reset Excel!');
+            }
+        }
+
+        function resetSystemData() {
+            if (!isAdminAuthenticated) return;
+            if (confirm('Bạn có muốn xóa toàn bộ danh sách thí sinh phiên hiện tại và nhật ký vi phạm không?')) {
+                fetch('/api/reset-data', { method: 'POST' });
+            }
+        }
+
+        document.getElementById('admin-password').addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') submitAdminLogin();
+        });
+
+        socket.on('connect', () => {
+            if (!isAdminAuthenticated) return;
+            socket.emit('join_session', { role: 'admin', username: currentAdminUser });
+            loadAllData();
+        });
+
+        socket.on('update_students_list', () => {
+            if (isAdminAuthenticated) loadStudents();
+        });
+
+        socket.on('new_violation_alert', (log) => {
+            if (!isAdminAuthenticated) return;
+            allLogs.unshift(log);
+            document.getElementById('log-count').innerText = allLogs.length;
+            filterLogs(true);
+        });
+
+        socket.on('excel_reset_success', () => {
+            if (!isAdminAuthenticated) return;
+            allLogs = [];
+            document.getElementById('log-count').innerText = '0';
+            renderLogsTable([]);
+        });
+
+        socket.on('data_reset_success', () => {
+            if (!isAdminAuthenticated) return;
+            allStudents = [];
+            allLogs = [];
+            document.getElementById('log-count').innerText = '0';
+            renderStudentsTable([]);
+            renderLogsTable([]);
+            alert('Đã reset dữ liệu phiên thi thành công!');
+        });
+    </script>
+</body>
+</html>

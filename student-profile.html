@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FocusGuard - Nhật Ký Vi Phạm Thí Sinh</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script src="/socket.io/socket.io.js"></script>
+    <style>
+        :root {
+            --bg-page: #f1f5f9;
+            --bg-card: #ffffff;
+            --text-main: #0f172a;
+            --text-muted: #64748b;
+            --primary: #4f46e5;
+            --border: #e2e8f0;
+            --radius-lg: 16px;
+            --radius-md: 12px;
+            --shadow-md: 0 10px 30px -5px rgba(15, 23, 42, 0.08);
+        }
+
+        * { box-sizing: border-box; }
+
+        body {
+            font-family: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
+            background: radial-gradient(circle at top left, #eef2ff 0%, #f8fafc 45%, #f1f5f9 100%);
+            margin: 0;
+            padding: 24px 16px 48px;
+            color: var(--text-main);
+            min-height: 100vh;
+            line-height: 1.5;
+        }
+
+        .container {
+            max-width: 960px;
+            margin: 0 auto;
+            background: var(--bg-card);
+            padding: 28px 32px;
+            border-radius: var(--radius-lg);
+            border: 1px solid var(--border);
+            box-shadow: var(--shadow-md);
+        }
+
+        .back-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            margin-bottom: 22px;
+            padding: 8px 14px;
+            background: #f8fafc;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            color: #334155;
+            text-decoration: none;
+            font-size: 13.5px;
+            font-weight: 600;
+            transition: all 0.15s ease;
+        }
+        .back-link:hover {
+            background: #eef2ff;
+            border-color: #c7d2fe;
+            color: var(--primary);
+        }
+
+        .profile-header {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            border-bottom: 1px solid var(--border);
+            padding-bottom: 22px;
+            margin-bottom: 24px;
+            flex-wrap: wrap;
+        }
+
+        .avatar {
+            width: 78px;
+            height: 78px;
+            background: linear-gradient(135deg, #4f46e5, #2563eb);
+            color: white;
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 30px;
+            font-weight: 800;
+            box-shadow: 0 8px 20px rgba(79, 70, 229, 0.25);
+            flex-shrink: 0;
+        }
+
+        .info h2 { margin: 0 0 6px 0; color: var(--text-main); font-size: 21px; font-weight: 800; }
+        .info p { margin: 4px 0; color: var(--text-muted); font-size: 14px; }
+
+        .section-title {
+            margin: 0 0 14px 0;
+            font-size: 17px;
+            font-weight: 700;
+            color: var(--text-main);
+        }
+
+        .table-responsive {
+            overflow-x: auto;
+            border: 1px solid var(--border);
+            border-radius: var(--radius-md);
+        }
+
+        table { width: 100%; border-collapse: collapse; }
+        th, td {
+            padding: 13px 16px;
+            text-align: left;
+            border-bottom: 1px solid var(--border);
+            vertical-align: middle;
+            font-size: 14px;
+        }
+        tbody tr:last-child td { border-bottom: none; }
+        tbody tr:hover { background: #f8fafc; }
+        th {
+            background: #f8fafc;
+            color: #475569;
+            font-size: 12.5px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.03em;
+        }
+
+        .snapshot-thumb {
+            width: 112px;
+            height: 80px;
+            object-fit: cover;
+            border-radius: 8px;
+            border: 2px solid var(--border);
+            cursor: pointer;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+            display: block;
+        }
+        .snapshot-thumb:hover {
+            transform: scale(1.85);
+            z-index: 10;
+            position: relative;
+            box-shadow: 0 10px 25px rgba(15, 23, 42, 0.35);
+        }
+
+        .badge { padding: 5px 10px; border-radius: 999px; font-size: 12px; font-weight: 700; display: inline-block; }
+        .badge-multi { background: #fee2e2; color: #b91c1c; border: 1px solid #fecaca; }
+        .badge-unfocused { background: #fef3c7; color: #b45309; border: 1px solid #fde68a; }
+        .badge-absent { background: #ffedd5; color: #c2410c; border: 1px solid #fed7aa; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <a href="admin.html" class="back-link">← Quay lại Bảng Giám Sát Chung</a>
+        
+        <div class="profile-header">
+            <div class="avatar" id="avatar-text">?</div>
+            <div class="info" id="student-details">
+                <h2>Đang tải thông tin thí sinh...</h2>
+            </div>
+        </div>
+
+        <h3 class="section-title">📋 Nhật Ký Vi Phạm Chi Tiết & Ảnh Bằng Chứng</h3>
+        <div class="table-responsive">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Thời gian</th>
+                        <th>Ảnh Bằng Chứng</th>
+                        <th>Loại Vi Phạm</th>
+                        <th>Chi Tiết Cảnh Báo</th>
+                    </tr>
+                </thead>
+                <tbody id="personal-logs">
+                    <tr><td colspan="4" style="text-align: center;">Đang tải dữ liệu...</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <script>
+        const urlParams = new URLSearchParams(window.location.search);
+        const studentId = urlParams.get('id');
+
+        if (!studentId) {
+            alert('Không tìm thấy mã thí sinh!');
+            window.location.href = 'admin.html';
+        }
+
+        const socket = io();
+        socket.emit('join_session', { role: 'student', student_id: studentId });
+
+        fetch(`/api/student/${studentId}`)
+            .then(res => res.json())
+            .then(data => {
+                if (data.error) {
+                    alert(data.error);
+                    window.location.href = 'admin.html';
+                    return;
+                }
+                const s = data.student;
+                document.getElementById('avatar-text').innerText = s.student_name.charAt(0).toUpperCase();
+                document.getElementById('student-details').innerHTML = `
+                    <h2>${s.student_name}</h2>
+                    <p><b>Số Báo Danh (SBD):</b> ${s.student_id}</p>
+                    <p><b>Lớp:</b> ${s.student_class || 'Chưa cập nhật'} | <b>Trường:</b> ${s.student_school || 'Chưa cập nhật'}</p>
+                    <p><b>Đăng nhập gần nhất:</b> ${new Date(s.last_login).toLocaleString()}</p>
+                `;
+
+                const tbody = document.getElementById('personal-logs');
+                if (!data.logs || data.logs.length === 0) {
+                    tbody.innerHTML = `<tr><td colspan="4" style="text-align: center; color: #2ecc71;">Tuyệt vời! Thí sinh này chưa có ghi nhận vi phạm nào.</td></tr>`;
+                    return;
+                }
+
+                tbody.innerHTML = '';
+                data.logs.forEach(log => renderLogRow(log));
+            });
+
+        socket.on('personal_violation_alert', (log) => {
+            renderLogRow(log, true);
+        });
+
+        function renderLogRow(log, prepend = false) {
+            const tbody = document.getElementById('personal-logs');
+            if (tbody.innerHTML.includes('Tuyệt vời') || tbody.innerHTML.includes('Đang tải')) {
+                tbody.innerHTML = '';
+            }
+
+            let badgeClass = 'badge-unfocused';
+            if (log.violation_type.includes('Nhiều người')) badgeClass = 'badge-multi';
+            if (log.violation_type.includes('rời')) badgeClass = 'badge-absent';
+
+            let imgHtml = log.snapshot ? `<img src="${log.snapshot}" class="snapshot-thumb" alt="Bằng chứng">` : '<span style="color:gray; font-size:12px;">Không có</span>';
+
+            const tr = document.createElement('tr');
+            tr.innerHTML = `
+                <td>${new Date(log.timestamp).toLocaleTimeString()}</td>
+                <td>${imgHtml}</td>
+                <td><span class="badge ${badgeClass}">${log.violation_type}</span></td>
+                <td>${log.details}</td>
+            `;
+            if (prepend) tbody.prepend(tr);
+            else tbody.appendChild(tr);
+        }
+    </script>
+</body>
+</html>
