@@ -1,0 +1,38 @@
+function getVietnamDateParts(dateInput = new Date()) {
+    const date = dateInput instanceof Date ? dateInput : new Date(dateInput);
+    if (Number.isNaN(date.getTime())) return null;
+
+    const parts = new Intl.DateTimeFormat('en-CA', {
+        timeZone: 'Asia/Ho_Chi_Minh',
+        year: 'numeric',
+        month: '2-digit',
+        day: '2-digit',
+        hour: '2-digit',
+        minute: '2-digit',
+        second: '2-digit',
+        hour12: false
+    }).formatToParts(date);
+
+    const map = {};
+    for (const p of parts) {
+        if (p.type !== 'literal') map[p.type] = p.value;
+    }
+    return map;
+}
+
+function getVietnamTimeString(dateInput = new Date()) {
+    const map = getVietnamDateParts(dateInput);
+    if (!map) return '';
+    return `${map.year}-${map.month}-${map.day} ${map.hour}:${map.minute}:${map.second}`;
+}
+
+function getVietnamIsoString(dateInput = new Date()) {
+    const map = getVietnamDateParts(dateInput);
+    if (!map) return '';
+    return `${map.year}-${map.month}-${map.day}T${map.hour}:${map.minute}:${map.second}+07:00`;
+}
+
+module.exports = {
+    getVietnamTimeString,
+    getVietnamIsoString
+};

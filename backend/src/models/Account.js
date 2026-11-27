@@ -1,0 +1,15 @@
+const mongoose = require('mongoose');
+
+const accountSchema = new mongoose.Schema({
+    room_code: { type: String, required: true, uppercase: true, trim: true },
+    student_id: { type: String, required: true, uppercase: true, trim: true },
+    password_hash: { type: String, required: true },
+    student_name: { type: String, required: true, trim: true },
+    student_class: { type: String, default: '', trim: true },
+    student_school: { type: String, default: '', trim: true },
+    created_at: { type: String, required: true }
+}, { timestamps: true });
+
+accountSchema.index({ room_code: 1, student_id: 1 }, { unique: true });
+
+module.exports = mongoose.model('Account', accountSchema);
