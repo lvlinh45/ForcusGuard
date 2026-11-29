@@ -18,6 +18,7 @@ import {
 } from 'lucide-react';
 import { AppHeader } from '@/components/shared/AppHeader';
 import { ConfirmDialog } from '@/components/shared/ConfirmDialog';
+import { FocusGuardLogo } from '@/components/shared/FocusGuardLogo';
 import { ProctoringMonitor } from '@/components/shared/ProctoringMonitor';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Badge } from '@/components/ui/badge';
@@ -452,17 +453,7 @@ export default function StudentExamPage() {
       <div className="flex min-h-screen w-full flex-col bg-gradient-to-br from-slate-50 via-indigo-50/40 to-blue-50/50">
         <header className="w-full border-b border-slate-200/80 bg-white/80 px-6 py-4 backdrop-blur-md lg:px-10">
           <div className="flex w-full items-center justify-between">
-            <div className="flex items-center gap-2.5">
-              <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-indigo-600 to-blue-600 text-white shadow-md">
-                <ShieldCheck className="h-5 w-5" />
-              </div>
-              <div>
-                <span className="text-lg font-extrabold tracking-tight text-slate-900">FocusGuard</span>
-                <span className="ml-2 hidden rounded-full bg-indigo-100 px-2.5 py-0.5 text-[11px] font-bold text-indigo-700 sm:inline-block">
-                  Edge AI Proctoring
-                </span>
-              </div>
-            </div>
+            <FocusGuardLogo theme="light" subtitle="Edge AI Proctoring" />
 
             <Badge variant="outline" className="border-slate-200 bg-slate-50 px-3 py-1 font-semibold text-slate-600">
               Cổng Thí Sinh

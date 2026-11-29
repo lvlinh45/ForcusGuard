@@ -25,6 +25,7 @@ import {
 import { QuestionBankManager } from '@/components/admin/QuestionBankManager';
 import { RoomManager } from '@/components/admin/RoomManager';
 import { ConfirmDialog } from '@/components/shared/ConfirmDialog';
+import { FocusGuardLogo, FocusGuardMark } from '@/components/shared/FocusGuardLogo';
 import { RoomPill } from '@/components/shared/RoomPill';
 import { StatusBadge } from '@/components/shared/StatusBadge';
 import { ViolationTable } from '@/components/shared/ViolationTable';
@@ -348,9 +349,7 @@ export default function AdminDashboardPage() {
       <div className="min-h-screen bg-gradient-to-br from-slate-900 via-slate-800 to-indigo-950 flex items-center justify-center px-4 py-10">
         <div className="w-full max-w-md space-y-4">
           <div className="text-center text-white space-y-2">
-            <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-indigo-600 shadow-lg shadow-indigo-500/30">
-              <Shield className="h-7 w-7" />
-            </div>
+            <FocusGuardMark className="mx-auto h-14 w-14 drop-shadow-lg" />
             <h1 className="text-2xl font-extrabold tracking-tight">FocusGuard Admin</h1>
             <p className="text-sm text-slate-300">Bảng điều khiển Giám thị & Quản lý Ngân hàng đề</p>
           </div>
@@ -441,14 +440,8 @@ export default function AdminDashboardPage() {
       <div className="flex min-h-screen w-full flex-col lg:flex-row">
         {/* Left Sidebar */}
         <aside className="w-full shrink-0 border-b bg-slate-900 p-5 text-white lg:sticky lg:top-0 lg:h-screen lg:w-72 lg:overflow-y-auto lg:border-b-0 lg:border-r">
-          <div className="flex items-center gap-3 pb-6 border-b border-slate-800">
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-indigo-600 text-white shadow-md">
-              <Shield className="h-5 w-5" />
-            </div>
-            <div>
-              <h1 className="text-base font-extrabold tracking-tight">FocusGuard Admin</h1>
-              <p className="text-xs text-slate-400">Giám thị: {adminUser}</p>
-            </div>
+          <div className="pb-6 border-b border-slate-800">
+            <FocusGuardLogo theme="dark" size="sm" subtitle={`Giám thị: ${adminUser}`} />
           </div>
 
           {/* Clean Room Switcher */}

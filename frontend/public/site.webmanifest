@@ -1,0 +1,21 @@
+{
+  "name": "FocusGuard — Giám Sát Thi Trực Tuyến",
+  "short_name": "FocusGuard",
+  "description": "Hệ thống giám sát thi trực tuyến thông minh bằng Edge AI",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#f8fafc",
+  "theme_color": "#4f46e5",
+  "icons": [
+    {
+      "src": "/apple-touch-icon.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    },
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}
