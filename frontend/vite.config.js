@@ -10,7 +10,7 @@ export default defineConfig({
     },
   },
   server: {
-    port: 3001,
+    port: 9876,
     proxy: {
       '/api': 'http://localhost:5000',
       '/socket.io': {

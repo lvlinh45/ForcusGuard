@@ -102,8 +102,8 @@ docker compose ps
 ```
 
 Khi `focusguard-backend` hiển thị `(healthy)` và `focusguard-frontend` hiển thị `Up`:
-- **Cổng Thí sinh:** http://localhost:3001/
-- **Cổng Giám thị (Admin):** http://localhost:3001/admin
+- **Cổng Thí sinh:** http://localhost:9876/
+- **Cổng Giám thị (Admin):** http://localhost:9876/admin
 
 ### Các lệnh Docker hữu ích
 ```bash
@@ -139,7 +139,7 @@ npm install
 npm run dev
 ```
 
-**Terminal 2 — Frontend (cổng 3001, tự proxy `/api` & `/socket.io` sang 5000):**
+**Terminal 2 — Frontend (cổng 9876, tự proxy `/api` & `/socket.io` sang 5000):**
 ```bash
 cd frontend
 npm install
@@ -148,8 +148,25 @@ npm run dev
 
 ---
 
-## 7. Lưu ý khi triển khai trong mạng LAN
+## 7. Triển khai lên VPS với tên miền & HTTPS (`forcusguard.ecoguide.vn`)
 
-Trình duyệt web hiện đại **chỉ cho phép truy cập Camera (`getUserMedia`)** trên `http://localhost` hoặc kết nối **`https://`**.
-- Trên máy chủ dùng trực tiếp `http://localhost:3001` sẽ mở webcam bình thường.
-- Nếu các máy trạm khác trong mạng LAN truy cập qua IP (ví dụ `192.168.x.x`), cần cấu hình HTTPS (ví dụ dùng `mkcert` + reverse proxy HTTPS) để trình duyệt cấp quyền webcam.
+Trình duyệt web hiện đại **chỉ cho phép truy cập Camera (`getUserMedia`)** trên `http://localhost` hoặc kết nối **`https://`**. Khi deploy lên VPS với tên miền `forcusguard.ecoguide.vn`:
+
+1. **Trỏ DNS** bản ghi `A` của `forcusguard.ecoguide.vn` về IP VPS (`150.95.105.8`).
+2. **Tạo `.env` từ `.env.example`** (`cp .env.example .env`). Mặc định frontend lắng nghe ở cổng `9876` (`APP_PORT=9876`). Nếu cổng `9876` trên VPS đang bận bởi ứng dụng khác, đổi `APP_PORT` trong `.env` (và cập nhật cổng tương ứng trong file Nginx bên dưới).
+   *(Lưu ý: `backend` chạy nội bộ trên mạng Docker nên không mở cổng `5000` ra host, tránh đụng cổng với các dịch vụ khác trên VPS.)*
+3. **Chạy Docker Compose:**
+   ```bash
+   docker compose up -d --build
+   ```
+4. **Cấu hình Nginx Reverse Proxy trên VPS & cấp SSL (Certbot):**
+   ```bash
+   sudo cp deploy/nginx-forcusguard.ecoguide.vn.conf /etc/nginx/sites-available/forcusguard.ecoguide.vn
+   sudo ln -s /etc/nginx/sites-available/forcusguard.ecoguide.vn /etc/nginx/sites-enabled/
+   sudo nginx -t && sudo systemctl reload nginx
+   sudo certbot --nginx -d forcusguard.ecoguide.vn
+   ```
+5. Truy cập:
+   - **Thí sinh:** `https://forcusguard.ecoguide.vn/`
+   - **Giám thị (Admin):** `https://forcusguard.ecoguide.vn/admin`
+
