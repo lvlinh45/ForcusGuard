@@ -1,0 +1,731 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <title>FocusGuard — Mặt Trái (50×120 cm)</title>
+  <style>
+    @page {
+      size: 500mm 1200mm;
+      margin: 0;
+    }
+    
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  :root {
+    --navy: #0D3B66;
+    --ochre: #C26A1B;
+    --ochre-soft: #F7EFE4;
+    --slate-bg: #F1F5F9;
+    --paper: #FFFFFF;
+    --cream: #FAF8F4;
+    --ink: #1C252C;
+    --muted: #4E5D6C;
+    --rule: #C5D0DC;
+    --font-head: 'Arial', 'Segoe UI', sans-serif;
+    --font-body: 'Segoe UI', 'Arial', sans-serif;
+  }
+
+  html, body {
+    font-family: var(--font-body);
+    font-weight: 400;
+    color: var(--ink);
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+
+  svg text {
+    font-family: 'Segoe UI', Arial, sans-serif;
+  }
+
+  /* ==================== PANEL CONTAINERS (1:1 PHYSICAL MM) ==================== */
+  .panel {
+    height: 1200mm;
+    background: var(--cream);
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    padding: 16mm 18mm 14mm 18mm;
+    gap: 11mm;
+    border-top: 6mm solid var(--navy);
+  }
+
+  .panel-left, .panel-right {
+    width: 500mm;
+  }
+
+  .panel-center {
+    width: 1000mm;
+  }
+
+  /* ==================== ARCHITECTURAL HEADERS (FLAT PRINT STYLE) ==================== */
+  .wing-header {
+    background: var(--navy);
+    color: #ffffff;
+    padding: 11mm 14mm 10mm 14mm;
+    border-bottom: 3.5mm solid var(--ochre);
+    flex-shrink: 0;
+  }
+
+  .wing-kicker {
+    font-family: var(--font-head);
+    font-size: 16.5pt;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: #E8CAA3;
+    margin-bottom: 3.5mm;
+  }
+
+  .wing-heading {
+    font-family: var(--font-head);
+    font-size: 32pt;
+    font-weight: 700;
+    line-height: 1.2;
+    text-transform: uppercase;
+    letter-spacing: 0.01em;
+  }
+
+  /* Center Title Header */
+  .center-header {
+    background: var(--navy);
+    color: #ffffff;
+    padding: 13mm 18mm 12mm 18mm;
+    border-bottom: 4mm solid var(--ochre);
+    flex-shrink: 0;
+  }
+
+  .center-meta {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-bottom: 5.5mm;
+    margin-bottom: 7mm;
+    border-bottom: 0.5mm solid rgba(255, 255, 255, 0.28);
+    font-family: var(--font-head);
+    font-size: 17pt;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+
+  .center-meta .field-txt {
+    color: #F5CFA0;
+    font-weight: 700;
+  }
+
+  .center-title {
+    font-family: var(--font-head);
+    font-size: 46pt;
+    font-weight: 700;
+    line-height: 1.2;
+    text-align: center;
+    text-transform: uppercase;
+    letter-spacing: 0.005em;
+  }
+
+  /* Editorial KPI Strip */
+  .stat-strip {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    background: var(--paper);
+    border: 0.8mm solid var(--rule);
+    border-left: 4mm solid var(--ochre);
+    flex-shrink: 0;
+  }
+
+  .stat-cell {
+    padding: 6.5mm 8mm;
+    text-align: center;
+    border-right: 0.6mm solid var(--rule);
+  }
+
+  .stat-cell:last-child {
+    border-right: none;
+  }
+
+  .stat-val {
+    font-family: var(--font-head);
+    font-size: 43pt;
+    font-weight: 700;
+    color: var(--navy);
+    line-height: 1.08;
+  }
+
+  .stat-val.accent {
+    color: var(--ochre);
+  }
+
+  .stat-lbl {
+    font-family: var(--font-head);
+    font-size: 15pt;
+    font-weight: 700;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+    margin-top: 2mm;
+  }
+
+  /* ==================== EDITORIAL CONTENT BLOCKS ==================== */
+  .block {
+    background: var(--paper);
+    border: 0.7mm solid var(--rule);
+    padding: 9.5mm 12mm;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .block.grow {
+    flex: 1;
+    min-height: 0;
+  }
+
+  .block.warm {
+    background: var(--ochre-soft);
+    border-color: #DFC3A3;
+  }
+
+  .block.cool {
+    background: var(--slate-bg);
+    border-color: #B9C7D8;
+  }
+
+  /* Clean Print Section Heading */
+  .sec-title {
+    font-family: var(--font-head);
+    font-size: 22.5pt;
+    font-weight: 700;
+    color: var(--navy);
+    text-transform: uppercase;
+    letter-spacing: 0.015em;
+    padding-bottom: 3.5mm;
+    margin-bottom: 6.5mm;
+    border-bottom: 1.4mm solid var(--navy);
+    position: relative;
+    flex-shrink: 0;
+  }
+
+  .sec-title::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    bottom: -1.4mm;
+    width: 34mm;
+    height: 1.4mm;
+    background: var(--ochre);
+  }
+
+  .sec-title.ochre {
+    color: #8C470D;
+    border-bottom-color: var(--ochre);
+  }
+
+  .sec-title.ochre::after {
+    background: var(--navy);
+  }
+
+  /* ==================== TYPOGRAPHY (STRICT 400 / 600 / 700 LOCAL WEIGHTS) ==================== */
+  p, li {
+    font-size: 23pt;
+    line-height: 1.42;
+    color: var(--ink);
+    font-weight: 400;
+  }
+
+  strong, b {
+    font-weight: 700;
+    color: #0B1F33;
+  }
+
+  ul.clean {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 5.8mm;
+  }
+
+  ul.clean li {
+    position: relative;
+    padding-left: 8.5mm;
+  }
+
+  ul.clean li::before {
+    content: "▪";
+    position: absolute;
+    left: 0;
+    top: 0;
+    color: var(--ochre);
+    font-size: 21pt;
+    line-height: 1.38;
+  }
+
+  ul.clean.navy-sq li::before {
+    color: var(--navy);
+  }
+
+  .caption {
+    font-size: 17pt;
+    font-style: italic;
+    color: var(--muted);
+    text-align: center;
+    margin-top: 4.5mm;
+    line-height: 1.34;
+  }
+
+  .caption b {
+    font-style: normal;
+    font-weight: 700;
+    color: var(--ink);
+  }
+
+  /* Real Academic Math Typography */
+  .math-box {
+    background: var(--cream);
+    border-left: 2.5mm solid var(--navy);
+    border-top: 0.5mm solid var(--rule);
+    border-right: 0.5mm solid var(--rule);
+    border-bottom: 0.5mm solid var(--rule);
+    padding: 5mm 7mm;
+    margin: 4mm 0;
+    font-family: 'Cambria', 'Times New Roman', serif;
+    font-size: 21pt;
+    color: #0B1F33;
+    text-align: center;
+  }
+
+  .frac {
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    vertical-align: middle;
+    margin: 0 2mm;
+    line-height: 1.12;
+  }
+
+  .frac .num {
+    border-bottom: 0.7mm solid #0B1F33;
+    padding: 0 3mm 1mm 3mm;
+  }
+
+  .frac .den {
+    padding: 1mm 3mm 0 3mm;
+  }
+
+  /* ==================== LEFT WING: STEPS ==================== */
+  .step-list {
+    display: flex;
+    flex-direction: column;
+    gap: 5.8mm;
+  }
+
+  .step-row {
+    display: grid;
+    grid-template-columns: 20mm 1fr;
+    gap: 5.5mm;
+    align-items: start;
+    padding-bottom: 5.2mm;
+    border-bottom: 0.5mm solid #DDE4EC;
+  }
+
+  .step-row:last-child {
+    padding-bottom: 0;
+    border-bottom: none;
+  }
+
+  .step-idx {
+    font-family: var(--font-head);
+    font-size: 28pt;
+    font-weight: 700;
+    color: var(--ochre);
+    line-height: 1;
+    padding-top: 1mm;
+    border-right: 1.2mm solid var(--navy);
+    text-align: center;
+  }
+
+  .step-row h4 {
+    font-family: var(--font-head);
+    font-size: 21pt;
+    font-weight: 700;
+    color: var(--navy);
+    margin-bottom: 1.8mm;
+  }
+
+  .step-row p {
+    font-size: 20.5pt;
+    line-height: 1.38;
+  }
+
+  /* ==================== CENTER LAYOUT GRIDS ==================== */
+  .grid-3 {
+    display: grid;
+    grid-template-columns: 1.05fr 1fr 0.95fr;
+    gap: 10mm;
+  }
+
+  .grid-results {
+    display: grid;
+    grid-template-columns: 0.94fr 1.06fr;
+    gap: 10mm;
+  }
+
+  .grid-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10mm;
+  }
+
+  .subhead {
+    font-family: var(--font-head);
+    font-size: 19pt;
+    font-weight: 700;
+    color: var(--navy);
+    margin-top: 4.5mm;
+    margin-bottom: 2.5mm;
+  }
+
+  .subhead:first-of-type {
+    margin-top: 0;
+  }
+
+  /* Academic Table (APA/IEEE Clean Print Style) */
+  table.acad-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 20pt;
+    border-top: 1.4mm solid var(--navy);
+    border-bottom: 1.4mm solid var(--navy);
+    flex: 1;
+  }
+
+  table.acad-table th {
+    background: var(--navy);
+    color: #ffffff;
+    font-family: var(--font-head);
+    font-size: 18pt;
+    font-weight: 700;
+    text-align: left;
+    padding: 5.5mm 5mm;
+  }
+
+  table.acad-table td {
+    padding: 5.8mm 5mm;
+    border-bottom: 0.5mm solid var(--rule);
+    vertical-align: middle;
+    line-height: 1.36;
+  }
+
+  table.acad-table tr:nth-child(even) td {
+    background: #F6F8FB;
+  }
+
+  table.acad-table tr:last-child td {
+    border-bottom: none;
+  }
+
+  .num-highlight {
+    font-family: var(--font-head);
+    font-weight: 700;
+    color: var(--navy);
+  }
+
+  .num-ochre {
+    font-family: var(--font-head);
+    font-weight: 700;
+    color: var(--ochre);
+  }
+
+  /* ==================== RIGHT WING: FEATURES, REAL SCREENSHOTS & TIMELINE ==================== */
+  .feat-list {
+    display: flex;
+    flex-direction: column;
+    gap: 5.8mm;
+  }
+
+  .feat-row {
+    padding-left: 6.5mm;
+    border-left: 2.2mm solid var(--navy);
+  }
+
+  .feat-row.ochre-b {
+    border-left-color: var(--ochre);
+  }
+
+  .feat-row h4 {
+    font-family: var(--font-head);
+    font-size: 21pt;
+    font-weight: 700;
+    color: var(--navy);
+    margin-bottom: 1.6mm;
+  }
+
+  .feat-row p {
+    font-size: 20.5pt;
+    line-height: 1.38;
+  }
+
+  .screenshot-frame {
+    border: 0.9mm solid #94A3B8;
+    background: #FFFFFF;
+    padding: 2mm;
+  }
+
+  .screenshot-frame img {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+
+  /* Clean Vertical Timeline for Future Work */
+  .timeline {
+    display: flex;
+    flex-direction: column;
+    gap: 4.5mm;
+    margin-top: 4mm;
+    padding-left: 6mm;
+    border-left: 1.5mm solid var(--navy);
+  }
+
+  .tl-item {
+    position: relative;
+    padding: 3.5mm 7mm 3.5mm 8mm;
+    background: var(--paper);
+    border: 0.6mm solid #DFC3A3;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+
+  .tl-item::before {
+    content: "";
+    position: absolute;
+    left: -9.6mm;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 5.5mm;
+    height: 5.5mm;
+    background: var(--ochre);
+    border: 1.2mm solid var(--ochre-soft);
+  }
+
+  .tl-item h4 {
+    font-family: var(--font-head);
+    font-size: 20pt;
+    font-weight: 700;
+    color: var(--navy);
+    margin-bottom: 1.8mm;
+  }
+
+  .tl-item p {
+    font-size: 20pt;
+    line-height: 1.38;
+  }
+
+  /* ==================== FOOTER ==================== */
+  .panel-footer {
+    margin-top: auto;
+    padding-top: 4mm;
+    border-top: 0.8mm solid var(--navy);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-family: var(--font-head);
+    font-size: 14.5pt;
+    font-weight: 700;
+    color: var(--muted);
+    letter-spacing: 0.03em;
+    flex-shrink: 0;
+  }
+
+    html, body {
+      width: 500mm;
+      height: 1200mm;
+      margin: 0;
+      padding: 0;
+      overflow: hidden;
+      background: #ffffff;
+    }
+  </style>
+</head>
+<body>
+
+<section class="panel panel-left">
+  <header class="wing-header">
+    <div class="wing-kicker">Phần I • Thực hiện &amp; Nguyên lý</div>
+    <h2 class="wing-heading">Quá Trình Thực Hiện<br/>&amp; Cơ Sở Kỹ Thuật</h2>
+  </header>
+
+  <!-- 1. QUÁ TRÌNH THỰC HIỆN -->
+  <div class="block">
+    <h3 class="sec-title">1. Quá trình chế tạo sản phẩm</h3>
+    <div class="step-list">
+      <div class="step-row">
+        <div class="step-idx">01</div>
+        <div>
+          <h4>Đặc tả hành vi giám sát</h4>
+          <p>Phân loại các dấu hiệu bất thường chính khi thi trên máy: quay/cúi đầu quá mức, rời khung hình, có người thứ hai, xuất hiện điện thoại/tài liệu, chuyển cửa sổ và đăng nhập trùng.</p>
+        </div>
+      </div>
+
+      <div class="step-row">
+        <div class="step-idx">02</div>
+        <div>
+          <h4>Xây dựng lõi Edge AI tại trình duyệt</h4>
+          <p>Tích hợp <b>MediaPipe Face Mesh</b> (478 điểm mốc, 640×480) và <b>EfficientDet-Lite0</b>; cài đặt bộ lọc kính phản quang, khóa thí sinh trung tâm và cờ trạng thái chống đếm lặp.</p>
+        </div>
+      </div>
+
+      <div class="step-row">
+        <div class="step-idx">03</div>
+        <div>
+          <h4>Máy chủ thời gian thực &amp; Dữ liệu</h4>
+          <p>Xây dựng kênh WebSocket đẩy cảnh báo trước khi ghi cơ sở dữ liệu; phân tách dữ liệu theo mã phòng trên MongoDB, lưu ảnh bằng chứng .jpg cục bộ và tín hiệu nhịp tim 2 giây/lần.</p>
+        </div>
+      </div>
+
+      <div class="step-row">
+        <div class="step-idx">04</div>
+        <div>
+          <h4>Quản lý đề thi &amp; Đóng gói triển khai</h4>
+          <p>Hỗ trợ nạp đề đa định dạng, xáo đề riêng theo số báo danh, ẩn nội dung đề khỏi màn hình quản trị, chấm điểm trên máy chủ và đóng gói Docker cho mạng LAN.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 2. SƠ ĐỒ KIẾN TRÚC KỸ THUẬT -->
+  <div class="block">
+    <h3 class="sec-title">2. Kiến trúc xử lý biên (Edge AI)</h3>
+    <svg viewBox="0 0 436 278" width="100%" style="display:block; height:auto;" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <marker id="arrowNavy" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+          <path d="M 0 1 L 10 5 L 0 9 z" fill="#0D3B66" />
+        </marker>
+        <marker id="arrowOchre" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+          <path d="M 0 1 L 10 5 L 0 9 z" fill="#C26A1B" />
+        </marker>
+      </defs>
+
+      <!-- Block 1: Client Edge -->
+      <rect x="4" y="4" width="428" height="78" fill="#F1F5F9" stroke="#0D3B66" stroke-width="1.8"/>
+      <rect x="4" y="4" width="428" height="22" fill="#0D3B66"/>
+      <text x="218" y="19" text-anchor="middle" font-family="Arial, Segoe UI, sans-serif" font-size="10" font-weight="700" fill="#FFFFFF">TẦNG 1: TRÌNH DUYỆT THÍ SINH (XỬ LÝ EDGE AI CỤC BỘ)</text>
+      <rect x="14" y="33" width="196" height="41" fill="#FFFFFF" stroke="#94A3B8" stroke-width="1.1"/>
+      <text x="112" y="48" text-anchor="middle" font-size="9.2" font-weight="700" fill="#0D3B66">Webcam 640×480 (Không lưu video)</text>
+      <text x="112" y="63" text-anchor="middle" font-size="8.6" fill="#334155">Face Mesh (478 mốc) + EfficientDet-Lite0</text>
+      <rect x="224" y="33" width="198" height="41" fill="#FFFFFF" stroke="#94A3B8" stroke-width="1.1"/>
+      <text x="323" y="48" text-anchor="middle" font-size="9.2" font-weight="700" fill="#0D3B66">Xử lý nhiễu &amp; Khóa môi trường</text>
+      <text x="323" y="63" text-anchor="middle" font-size="8.6" fill="#334155">Lọc kính kép • Cờ trạng thái • Toàn màn hình</text>
+
+      <!-- Arrows 1 -> 2 -->
+      <line x1="115" y1="82" x2="115" y2="110" stroke="#0D3B66" stroke-width="2" marker-end="url(#arrowNavy)"/>
+      <rect x="26" y="87" width="178" height="16" fill="#FFFFFF" stroke="#0D3B66" stroke-width="0.9"/>
+      <text x="115" y="98" text-anchor="middle" font-size="8.4" font-weight="700" fill="#0D3B66">Dữ liệu sự kiện JSON (~0,6 KB)</text>
+
+      <line x1="322" y1="82" x2="322" y2="110" stroke="#C26A1B" stroke-width="2" marker-end="url(#arrowOchre)"/>
+      <rect x="226" y="87" width="192" height="16" fill="#FAF8F4" stroke="#C26A1B" stroke-width="0.9"/>
+      <text x="322" y="98" text-anchor="middle" font-size="8.4" font-weight="700" fill="#8C470D">Ảnh bằng chứng khi vi phạm (30–40 KB)</text>
+
+      <!-- Block 2: Server -->
+      <rect x="4" y="114" width="428" height="78" fill="#FAF8F4" stroke="#0D3B66" stroke-width="1.8"/>
+      <rect x="4" y="114" width="428" height="22" fill="#0D3B66"/>
+      <text x="218" y="129" text-anchor="middle" font-family="Arial, Segoe UI, sans-serif" font-size="10" font-weight="700" fill="#FFFFFF">TẦNG 2: MÁY CHỦ MẠNG LAN (DOCKER + WEBSOCKET)</text>
+
+      <rect x="14" y="143" width="132" height="41" fill="#FFFFFF" stroke="#94A3B8" stroke-width="1.1"/>
+      <text x="80" y="158" text-anchor="middle" font-size="9.2" font-weight="700" fill="#0D3B66">Xử lý thời gian thực</text>
+      <text x="80" y="173" text-anchor="middle" font-size="8.3" fill="#334155">Đẩy cảnh báo • Chấm bài</text>
+
+      <rect x="155" y="143" width="134" height="41" fill="#FFFFFF" stroke="#94A3B8" stroke-width="1.1"/>
+      <text x="222" y="158" text-anchor="middle" font-size="9.2" font-weight="700" fill="#0D3B66">CSDL MongoDB</text>
+      <text x="222" y="173" text-anchor="middle" font-size="8.3" fill="#334155">Tách phòng • Đề • Nhật ký</text>
+
+      <rect x="298" y="143" width="124" height="41" fill="#F7EFE4" stroke="#C26A1B" stroke-width="1.1"/>
+      <text x="360" y="158" text-anchor="middle" font-size="9.2" font-weight="700" fill="#8C470D">Ổ đĩa ảnh LAN</text>
+      <text x="360" y="173" text-anchor="middle" font-size="8.3" fill="#5A3412">Lưu tệp .jpg riêng biệt</text>
+
+      <!-- Arrow 2 -> 3 -->
+      <line x1="218" y1="192" x2="218" y2="218" stroke="#0D3B66" stroke-width="2" marker-end="url(#arrowNavy)"/>
+      <rect x="110" y="196" width="216" height="16" fill="#FFFFFF" stroke="#0D3B66" stroke-width="0.9"/>
+      <text x="218" y="207" text-anchor="middle" font-size="8.5" font-weight="700" fill="#0D3B66">Đồng bộ cảnh báo tức thì (&lt; 1 giây)</text>
+
+      <!-- Block 3: Proctor -->
+      <rect x="4" y="222" width="428" height="52" fill="#F1F5F9" stroke="#C26A1B" stroke-width="1.8"/>
+      <rect x="4" y="222" width="428" height="20" fill="#C26A1B"/>
+      <text x="218" y="235.5" text-anchor="middle" font-family="Arial, Segoe UI, sans-serif" font-size="9.8" font-weight="700" fill="#FFFFFF">TẦNG 3: MÀN HÌNH GIÁM THỊ &amp; HỘI ĐỒNG COI THI</text>
+      <text x="218" y="261" text-anchor="middle" font-size="9.4" font-weight="700" fill="#1C252C">Nhật ký &amp; Ảnh .jpg   |   Khóa / Mở khóa màn hình   |   Xuất Excel &amp; Phiếu PDF</text>
+    </svg>
+    <div class="caption"><b>Hình 1:</b> Kiến trúc xử lý biên (Edge AI) và luồng truyền dữ liệu tối ưu băng thông <i>(Đồ họa do học sinh tự thiết kế và thực hiện)</i>.</div>
+  </div>
+
+  <!-- 3. CƠ SỞ THUẬT TOÁN & MINH HỌA HÌNH HỌC -->
+  <div class="block grow">
+    <h3 class="sec-title">3. Thuật toán cốt lõi &amp; Khử nhiễu</h3>
+
+    <p style="margin-bottom: 2mm; font-size: 20.5pt;"><b>a) Ước lượng góc quay đầu (Head Pose):</b> Dựa trên tỷ lệ khoảng cách ngang giữa đầu mũi <i>(x<sub>n</sub>, y<sub>n</sub>)</i> và hai mắt <i>(x<sub>t</sub>, x<sub>p</sub>)</i>:</p>
+    <div class="math-box">
+      <i>headX</i> =
+      <span class="frac">
+        <span class="num">|<i>x<sub>n</sub></i> − <i>x<sub>t</sub></i>| − |<i>x<sub>n</sub></i> − <i>x<sub>p</sub></i>|</span>
+        <span class="den">max(|<i>x<sub>p</sub></i> − <i>x<sub>t</sub></i>| ; 0,08)</span>
+      </span>
+      &nbsp;&nbsp;;&nbsp;&nbsp;
+      <i>headY</i> = <i>y<sub>n</sub></i>
+    </div>
+    <p style="font-size: 18.8pt; margin-bottom: 4.5mm;">Cảnh báo khi |<i>headX</i>| &gt; 0,38 hoặc <i>headY</i> ∉ [0,22 ; 0,88] duy trì ≥ 3 khung hình và ≥ 0,25 giây.</p>
+
+    <!-- Geometric Schematic SVG: Head Pose Landmarks + Dual Glass Filter -->
+    <svg viewBox="0 0 436 154" width="100%" style="display:block; height:auto; margin: 2mm 0;" xmlns="http://www.w3.org/2000/svg">
+      <!-- Left Box: Geometric Head Pose -->
+      <rect x="2" y="2" width="210" height="150" fill="#FAF8F4" stroke="#CBD5E1" stroke-width="1.2"/>
+      <text x="107" y="18" text-anchor="middle" font-family="Arial, Segoe UI, sans-serif" font-size="9.2" font-weight="700" fill="#0D3B66">A. HÌNH HỌC TƯ THẾ ĐẦU</text>
+      <ellipse cx="107" cy="78" rx="46" ry="52" fill="#FFFFFF" stroke="#94A3B8" stroke-width="1.2" stroke-dasharray="4 3"/>
+      <line x1="42" y1="68" x2="172" y2="68" stroke="#CBD5E1" stroke-width="1"/>
+      <line x1="107" y1="24" x2="107" y2="132" stroke="#CBD5E1" stroke-width="1"/>
+      <line x1="76" y1="68" x2="138" y2="68" stroke="#0D3B66" stroke-width="1.8"/>
+      <line x1="76" y1="68" x2="122" y2="86" stroke="#C26A1B" stroke-width="1.8" stroke-dasharray="3 2"/>
+      <line x1="138" y1="68" x2="122" y2="86" stroke="#C26A1B" stroke-width="1.8"/>
+      <circle cx="76" cy="68" r="4.5" fill="#0D3B66"/>
+      <circle cx="138" cy="68" r="4.5" fill="#0D3B66"/>
+      <circle cx="122" cy="86" r="5" fill="#C26A1B"/>
+      <text x="64" y="61" font-size="9" font-weight="700" fill="#0D3B66">T(x_t)</text>
+      <text x="139" y="61" font-size="9" font-weight="700" fill="#0D3B66">P(x_p)</text>
+      <text x="129" y="96" font-size="9" font-weight="700" fill="#C26A1B">N(x_n, y_n)</text>
+      <text x="107" y="144" text-anchor="middle" font-size="8.2" fill="#4E5D6C">Mũi lệch trục → |headX| tăng vượt 0,38</text>
+
+      <!-- Right Box: Dual Glass Reflection Filter -->
+      <rect x="224" y="2" width="210" height="150" fill="#FAF8F4" stroke="#CBD5E1" stroke-width="1.2"/>
+      <text x="329" y="18" text-anchor="middle" font-family="Arial, Segoe UI, sans-serif" font-size="9.2" font-weight="700" fill="#0D3B66">B. LỌC PHẢN XẠ KÍNH MẮT KÉP</text>
+      <rect x="250" y="31" width="114" height="86" fill="#FFFFFF" stroke="#0D3B66" stroke-width="2"/>
+      <text x="307" y="43" text-anchor="middle" font-size="8.1" font-weight="700" fill="#0D3B66">Khung chính (Center-Lock)</text>
+      <circle cx="307" cy="76" r="3.8" fill="#0D3B66"/>
+      <text x="289" y="92" font-size="7.8" font-weight="700" fill="#0D3B66">C_chính</text>
+      <rect x="280" y="54" width="58" height="44" fill="rgba(194,106,27,0.14)" stroke="#C26A1B" stroke-width="1.6" stroke-dasharray="4 2"/>
+      <circle cx="311" cy="75" r="3.2" fill="#C26A1B"/>
+      <line x1="338" y1="68" x2="370" y2="68" stroke="#C26A1B" stroke-width="1.2"/>
+      <text x="373" y="65" font-size="7.8" font-weight="700" fill="#8C470D">Nhiễu kính</text>
+      <text x="373" y="76" font-size="7.5" font-weight="700" fill="#8C470D">(Bị loại)</text>
+      <text x="329" y="132" text-anchor="middle" font-size="8.2" font-weight="700" fill="#8C470D">Loại khi Area &gt; 0,04 và Dist &lt; 0,06</text>
+      <text x="329" y="144" text-anchor="middle" font-size="8.2" fill="#4E5D6C">Kết hợp Cờ trạng thái xóa đếm lặp 30fps</text>
+    </svg>
+
+    <ul class="clean" style="margin-top: 4mm; gap: 3.5mm;">
+      <li style="font-size: 19pt;"><b>Cờ trạng thái (State Flag):</b> Chuyển <i>Bình thường → Vi phạm (ghi 1 lần) → Bình thường</i>, chống lặp cùng loại 0,8 giây.</li>
+      <li style="font-size: 19pt;"><b>Quét vật dụng (EfficientDet-Lite0):</b> Chu kỳ 0,8 giây, ngưỡng tin cậy 0,5, phát hiện điện thoại/tài liệu dưới 2 giây.</li>
+    </ul>
+
+    <div class="caption"><b>Hình 2:</b> Minh họa hình học ước lượng tư thế đầu và bộ lọc phản xạ kính mắt <i>(Đồ họa do học sinh tự thiết kế và thực hiện)</i>.</div>
+  </div>
+
+  <footer class="panel-footer">
+    <span>FOCUSGUARD • CÔNG NGHỆ THÔNG TIN</span>
+    <span>MẶT TRÁI (1/3)</span>
+  </footer>
+</section>
+
+</body>
+</html>
