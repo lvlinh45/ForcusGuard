@@ -1,0 +1,1265 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Poster Dự Thi KHKT — FocusGuard</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap');
+
+    @page {
+      size: 13.333in 7.5in;
+      margin: 0;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      width: 13.333in;
+      font-family: 'Inter', 'Segoe UI', Arial, sans-serif;
+      color: #0f172a;
+      background: #e2e8f0;
+      -webkit-print-color-adjust: exact !important;
+      print-color-adjust: exact !important;
+    }
+
+    .slide {
+      width: 13.333in;
+      height: 7.5in;
+      background: linear-gradient(160deg, #f8fafc 0%, #eff6ff 55%, #f5f3ff 100%);
+      position: relative;
+      overflow: hidden;
+      page-break-after: always;
+      break-after: page;
+      display: flex;
+      flex-direction: column;
+      padding: 20px 30px 16px 30px;
+    }
+
+    .slide:last-child {
+      page-break-after: auto;
+      break-after: auto;
+    }
+
+    /* Decorative subtle blobs */
+    .slide::before {
+      content: "";
+      position: absolute;
+      top: -110px;
+      right: -80px;
+      width: 340px;
+      height: 340px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(79, 70, 229, 0.08) 0%, rgba(79, 70, 229, 0) 70%);
+      pointer-events: none;
+    }
+
+    /* Header Banner Page 1 */
+    .hero-header {
+      background: linear-gradient(125deg, #1e1b4b 0%, #312e81 48%, #0284c7 100%);
+      border-radius: 16px;
+      padding: 15px 24px;
+      color: #ffffff;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 20px;
+      box-shadow: 0 10px 24px rgba(30, 27, 75, 0.18);
+      position: relative;
+      z-index: 2;
+    }
+
+    .hero-tag {
+      display: inline-block;
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #bae6fd;
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      padding: 3px 11px;
+      border-radius: 999px;
+      margin-bottom: 6px;
+    }
+
+    .hero-title {
+      font-size: 20.5px;
+      font-weight: 900;
+      line-height: 1.24;
+      letter-spacing: -0.01em;
+    }
+
+    .hero-field-box {
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      border-radius: 12px;
+      padding: 10px 18px;
+      text-align: center;
+      min-width: 195px;
+      flex-shrink: 0;
+    }
+
+    .hero-field-label {
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: #cbd5e1;
+      font-weight: 600;
+    }
+
+    .hero-field-value {
+      font-size: 14.5px;
+      font-weight: 800;
+      color: #ffffff;
+      margin-top: 3px;
+    }
+
+    /* Compact Header for Pages 2-4 */
+    .sub-header {
+      background: linear-gradient(125deg, #1e1b4b 0%, #3730a3 60%, #0369a1 100%);
+      border-radius: 13px;
+      padding: 10px 20px;
+      color: #ffffff;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      box-shadow: 0 6px 16px rgba(30, 27, 75, 0.14);
+      position: relative;
+      z-index: 2;
+    }
+
+    .sub-header-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .page-pill {
+      background: #38bdf8;
+      color: #0c4a6e;
+      font-size: 11px;
+      font-weight: 800;
+      padding: 4px 10px;
+      border-radius: 999px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .sub-header h2 {
+      font-size: 17.5px;
+      font-weight: 800;
+      letter-spacing: 0.01em;
+    }
+
+    .sub-header-right {
+      font-size: 11px;
+      font-weight: 600;
+      color: #e0f2fe;
+    }
+
+    /* Main Content Area */
+    .content-area {
+      flex: 1;
+      margin-top: 13px;
+      display: grid;
+      gap: 14px;
+      position: relative;
+      z-index: 2;
+      min-height: 0;
+    }
+
+    .grid-2 {
+      grid-template-columns: 1fr 1fr;
+    }
+
+    .grid-12 {
+      grid-template-columns: 5fr 7fr;
+    }
+
+    .grid-7-5 {
+      grid-template-columns: 7.2fr 4.8fr;
+    }
+
+    .col-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+      min-height: 0;
+    }
+
+    /* Cards */
+    .card {
+      background: #ffffff;
+      border: 1px solid #dbe4f0;
+      border-radius: 14px;
+      padding: 13px 17px;
+      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.05);
+      display: flex;
+      flex-direction: column;
+    }
+
+    .card-grow {
+      flex: 1;
+      min-height: 0;
+    }
+
+    .section-heading {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      margin-bottom: 9px;
+      padding-bottom: 6px;
+      border-bottom: 2px solid #e2e8f0;
+    }
+
+    .section-num {
+      width: 23px;
+      height: 23px;
+      border-radius: 7px;
+      background: #4f46e5;
+      color: #ffffff;
+      font-size: 11.5px;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .section-heading h3 {
+      font-size: 14px;
+      font-weight: 800;
+      color: #1e1b4b;
+      text-transform: uppercase;
+      letter-spacing: 0.02em;
+    }
+
+    p, li {
+      font-size: 11.8px;
+      line-height: 1.44;
+      color: #334155;
+    }
+
+    ul.clean-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 6.5px;
+    }
+
+    ul.clean-list li {
+      position: relative;
+      padding-left: 15px;
+    }
+
+    ul.clean-list li::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 6px;
+      width: 6.5px;
+      height: 6.5px;
+      border-radius: 50%;
+      background: #4f46e5;
+    }
+
+    .highlight-box {
+      background: #eff6ff;
+      border: 1px solid #bfdbfe;
+      border-left: 4px solid #2563eb;
+      border-radius: 10px;
+      padding: 8px 11px;
+      margin-bottom: 9px;
+    }
+
+    .highlight-box strong {
+      color: #1d4ed8;
+    }
+
+    .problem-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 9px;
+    }
+
+    .problem-chip {
+      background: #fef2f2;
+      border: 1px solid #fecaca;
+      border-radius: 10px;
+      padding: 7px 9px;
+    }
+
+    .problem-chip .title {
+      font-size: 10.8px;
+      font-weight: 800;
+      color: #b91c1c;
+      margin-bottom: 2px;
+    }
+
+    .problem-chip .desc {
+      font-size: 10.4px;
+      color: #475569;
+      line-height: 1.33;
+    }
+
+    .tech-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 7px;
+      margin-top: 6px;
+    }
+
+    .tech-pill {
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-radius: 9px;
+      padding: 6.5px 9px;
+    }
+
+    .tech-pill .k {
+      font-size: 10px;
+      font-weight: 800;
+      color: #4338ca;
+      text-transform: uppercase;
+    }
+
+    .tech-pill .v {
+      font-size: 10.8px;
+      color: #334155;
+      margin-top: 2px;
+      line-height: 1.32;
+    }
+
+    /* KPI Strip on Page 3 */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      margin-bottom: 9px;
+    }
+
+    .kpi-box {
+      border-radius: 10px;
+      padding: 7px 10px;
+      text-align: center;
+      border: 1px solid #cbd5e1;
+      background: #f8fafc;
+    }
+
+    .kpi-box.indigo { background: #eef2ff; border-color: #c7d2fe; }
+    .kpi-box.sky { background: #f0f9ff; border-color: #bae6fd; }
+    .kpi-box.emerald { background: #ecfdf5; border-color: #a7f3d0; }
+    .kpi-box.amber { background: #fffbeb; border-color: #fde68a; }
+
+    .kpi-val {
+      font-size: 17px;
+      font-weight: 900;
+      line-height: 1.15;
+    }
+
+    .kpi-box.indigo .kpi-val { color: #3730a3; }
+    .kpi-box.sky .kpi-val { color: #0369a1; }
+    .kpi-box.emerald .kpi-val { color: #047857; }
+    .kpi-box.amber .kpi-val { color: #b45309; }
+
+    .kpi-lbl {
+      font-size: 9.5px;
+      font-weight: 700;
+      color: #475569;
+      margin-top: 2px;
+      text-transform: uppercase;
+    }
+
+    /* Captions — Mandatory per Section III.3 */
+    .caption {
+      font-size: 9.6px;
+      font-style: italic;
+      color: #475569;
+      text-align: center;
+      margin-top: 5px;
+      line-height: 1.28;
+    }
+
+    .caption b {
+      font-style: normal;
+      color: #1e293b;
+    }
+
+    /* Tables */
+    table.poster-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 10.6px;
+      border-radius: 8px;
+      overflow: hidden;
+    }
+
+    table.poster-table th {
+      background: #1e293b;
+      color: #ffffff;
+      font-weight: 700;
+      text-align: left;
+      padding: 5.5px 8px;
+      font-size: 10.2px;
+    }
+
+    table.poster-table td {
+      padding: 4.8px 8px;
+      border-bottom: 1px solid #e2e8f0;
+      color: #1e293b;
+      line-height: 1.32;
+    }
+
+    table.poster-table tr:nth-child(even) td {
+      background: #f8fafc;
+    }
+
+    .badge-inline {
+      display: inline-block;
+      padding: 1.5px 6px;
+      border-radius: 999px;
+      font-size: 9.8px;
+      font-weight: 700;
+      background: #e0e7ff;
+      color: #3730a3;
+    }
+
+    .badge-green {
+      display: inline-block;
+      padding: 1.5px 6px;
+      border-radius: 999px;
+      font-size: 9.8px;
+      font-weight: 700;
+      background: #dcfce7;
+      color: #166534;
+    }
+
+    /* Step cards Page 2 */
+    .step-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8.5px;
+    }
+
+    .step-item {
+      display: flex;
+      gap: 10px;
+      align-items: flex-start;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      padding: 8px 10px;
+    }
+
+    .step-badge {
+      background: linear-gradient(135deg, #4f46e5, #0284c7);
+      color: #ffffff;
+      font-size: 10px;
+      font-weight: 800;
+      padding: 4px 8px;
+      border-radius: 7px;
+      flex-shrink: 0;
+    }
+
+    .step-item h4 {
+      font-size: 11.6px;
+      font-weight: 800;
+      color: #0f172a;
+      margin-bottom: 2px;
+    }
+
+    .step-item p {
+      font-size: 10.9px;
+      line-height: 1.36;
+    }
+
+    /* Formula box */
+    .formula-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .formula-box {
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-radius: 9px;
+      padding: 7px 9px;
+    }
+
+    .formula-box .fname {
+      font-size: 10.3px;
+      font-weight: 800;
+      color: #4338ca;
+      margin-bottom: 3px;
+    }
+
+    .formula-box code {
+      display: block;
+      font-family: 'Consolas', 'Courier New', monospace;
+      font-size: 9.9px;
+      color: #0f172a;
+      background: #eef2ff;
+      padding: 3.5px 6px;
+      border-radius: 5px;
+      margin-bottom: 3px;
+      font-weight: 700;
+    }
+
+    .formula-box .fnote {
+      font-size: 9.8px;
+      color: #475569;
+      line-height: 1.3;
+    }
+
+    .formula-box .fnote code {
+      display: inline;
+      padding: 1px 4px;
+      margin: 0;
+      font-size: 9.4px;
+      border-radius: 4px;
+    }
+
+    /* Value cards Page 4 */
+    .value-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+    }
+
+    .value-card {
+      background: #ffffff;
+      border: 1px solid #dbe4f0;
+      border-top: 4px solid #4f46e5;
+      border-radius: 13px;
+      padding: 12px 15px;
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.05);
+    }
+
+    .value-card.teal { border-top-color: #0d9488; }
+    .value-card.sky { border-top-color: #0284c7; }
+
+    .value-card h4 {
+      font-size: 12.8px;
+      font-weight: 800;
+      color: #1e1b4b;
+      margin-bottom: 6px;
+    }
+
+    .conclusion-banner {
+      background: linear-gradient(125deg, #ecfdf5 0%, #eff6ff 100%);
+      border: 1px solid #a7f3d0;
+      border-left: 4px solid #059669;
+      border-radius: 11px;
+      padding: 9px 13px;
+      margin-bottom: 8px;
+    }
+
+    .conclusion-banner strong {
+      color: #065f46;
+    }
+
+    /* Footer */
+    .slide-footer {
+      margin-top: 9px;
+      padding-top: 6px;
+      border-top: 1px solid #cbd5e1;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 9.8px;
+      color: #64748b;
+      font-weight: 600;
+      position: relative;
+      z-index: 2;
+    }
+  </style>
+</head>
+<body>
+
+<!-- ==================== TRANG 1: MỤC TIÊU & PHƯƠNG PHÁP NGHIÊN CỨU ==================== -->
+<section class="slide">
+  <header class="hero-header">
+    <div>
+      <div class="hero-tag">POSTER DỰ THI KHOA HỌC KỸ THUẬT • TRANG 1 / 4</div>
+      <h1 class="hero-title">FOCUSGUARD – HỆ THỐNG HỖ TRỢ GIÁM SÁT THI TRỰC TUYẾN<br/>ỨNG DỤNG TRÍ TUỆ NHÂN TẠO BIÊN (EDGE AI) VÀ THỊ GIÁC MÁY TÍNH</h1>
+    </div>
+    <div class="hero-field-box">
+      <div class="hero-field-label">Lĩnh vực dự thi</div>
+      <div class="hero-field-value">Công nghệ thông tin</div>
+    </div>
+  </header>
+
+  <div class="content-area grid-2">
+    <!-- Cột trái: MỤC TIÊU -->
+    <div class="card">
+      <div class="section-heading">
+        <span class="section-num">1</span>
+        <h3>Mục tiêu nghiên cứu</h3>
+      </div>
+
+      <div class="highlight-box">
+        <p><strong>Mục đích tổng quát:</strong> Xây dựng nguyên mẫu phần mềm hỗ trợ giám sát thi trên máy tính chạy trên mạng nội bộ (LAN), tự động ghi nhận hành vi bất thường theo thời gian thực bằng <b>Edge AI trên trình duyệt</b>, tối ưu băng thông, bảo vệ hình ảnh cá nhân và hỗ trợ hội đồng coi thi quản lý nhật ký vi phạm.</p>
+      </div>
+
+      <div class="problem-grid">
+        <div class="problem-chip">
+          <div class="title">1. Quá tải thị giác</div>
+          <div class="desc">Quan sát thủ công hàng chục màn hình webcam nhỏ dễ gây mệt mỏi và bỏ sót gian lận.</div>
+        </div>
+        <div class="problem-chip">
+          <div class="title">2. Nghẽn mạng &amp; riêng tư</div>
+          <div class="desc">Truyền luồng video thô liên tục về máy chủ tốn băng thông và tăng nguy cơ lộ hình ảnh cá nhân.</div>
+        </div>
+        <div class="problem-chip">
+          <div class="title">3. Báo động giả thiết bị</div>
+          <div class="desc">Gọng kính phản quang dễ gây tách thành 2 mặt (Ghosting); đếm lặp 30fps làm nhiễu nhật ký.</div>
+        </div>
+      </div>
+
+      <p style="font-weight: 700; color: #1e1b4b; margin-bottom: 5px;">Mục tiêu cụ thể:</p>
+      <ul class="clean-list">
+        <li><b>Tối ưu kỹ thuật Edge AI:</b> Suy luận khuôn mặt (<code>640×480</code>) &amp; vật dụng ngay tại trình duyệt với thời gian xử lý dưới <b>0,1 giây/khung hình</b>, không lưu trữ video thô; dùng mô hình tiền huấn luyện (không huấn luyện học sâu mới).</li>
+        <li><b>Xử lý nhiễu thực tế:</b> Thiết kế bộ lọc kính mắt kép (<i>Dual Glass Reflection Filter</i>: diện tích <code>&gt; 0,04</code>, khoảng cách tâm <code>&lt; 0,06</code>), khóa thí sinh trung tâm và <b>Cờ trạng thái (State Flag)</b> tránh đếm lặp 30fps.</li>
+        <li><b>Đo lường &amp; Thực nghiệm:</b> Đánh giá hiệu năng (FPS, độ trễ, CPU/RAM) và độ chính xác (<i>Precision, Recall, F1</i>) qua 2 đợt thử nghiệm; tự động lưu vết sự kiện và chụp ảnh bằng chứng.</li>
+        <li><b>Liêm chính khoa học:</b> Đánh giá khách quan các giới hạn của kiến trúc xử lý phía trình duyệt (Client-side), định vị đúng vai trò <i>hỗ trợ giám thị</i>.</li>
+      </ul>
+    </div>
+
+    <!-- Cột phải: PHƯƠNG PHÁP NGHIÊN CỨU -->
+    <div class="card">
+      <div class="section-heading">
+        <span class="section-num">2</span>
+        <h3>Phương pháp nghiên cứu &amp; Công nghệ</h3>
+      </div>
+
+      <ul class="clean-list">
+        <li><b>Nghiên cứu lý thuyết:</b> Tìm hiểu nền tảng Web, <i>MediaPipe Face Mesh</i> (468/478 điểm mốc), <i>MediaPipe Object Detector (EfficientDet-Lite0)</i>, ước lượng tư thế đầu, các chỉ số sinh trắc học cơ bản (EAR, MAR), kiến trúc <i>Edge AI</i> và truyền thông thời gian thực qua <i>Socket.IO</i>.</li>
+        <li><b>Phương pháp thực nghiệm (02 đợt):</b> Xây dựng nguyên mẫu hoàn chỉnh và kiểm thử: <i>Đợt 1 (Kỹ thuật)</i> gồm 10 kịch bản giả lập × 5 lượt/kịch bản; <i>Đợt 2 (Mở rộng)</i> với 10 học sinh (100 lượt vi phạm + 100 giai đoạn bình thường, có phiếu đồng ý đạo đức nghiên cứu).</li>
+        <li><b>Phương pháp đánh giá:</b> Đo FPS, độ trễ, CPU/RAM, kích thước gói tin; lập <i>Ma trận nhầm lẫn (Confusion Matrix)</i> để tính <i>Precision, Recall, F1</i> và đối chiếu hiệu quả chống báo nhầm.</li>
+      </ul>
+
+      <div class="tech-grid" style="margin-top: 10px; gap: 9px;">
+        <div class="tech-pill">
+          <div class="k">Edge AI &amp; Giao diện</div>
+          <div class="v">MediaPipe Face Mesh (478 mốc), EfficientDet-Lite0, ReactJS + Vite</div>
+        </div>
+        <div class="tech-pill">
+          <div class="k">Máy chủ &amp; Thời gian thực</div>
+          <div class="v">Node.js, Express, Socket.IO, nhịp tim (Heartbeat) 2 giây/lần</div>
+        </div>
+        <div class="tech-pill">
+          <div class="k">CSDL, Đề thi &amp; Báo cáo</div>
+          <div class="v">MongoDB Atlas (tách theo room_code), ảnh .jpg nội bộ, ExcelJS &amp; PDF</div>
+        </div>
+        <div class="tech-pill">
+          <div class="k">Đóng gói &amp; Triển khai</div>
+          <div class="v">Docker Compose (Backend + Nginx Reverse Proxy), chạy đa phòng qua LAN</div>
+        </div>
+      </div>
+
+      <!-- Hình 1: Sơ đồ quy trình nghiên cứu -->
+      <div style="margin-top: 16px;">
+        <svg viewBox="0 0 560 90" width="100%" height="96" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <marker id="arrow1" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#4f46e5" />
+            </marker>
+          </defs>
+          <rect x="4" y="6" width="166" height="78" rx="10" fill="#eef2ff" stroke="#6366f1" stroke-width="1.5"/>
+          <text x="87" y="23" text-anchor="middle" font-size="10.2" font-weight="800" fill="#312e81">GIAI ĐOẠN 1</text>
+          <text x="87" y="37" text-anchor="middle" font-size="9.8" font-weight="700" fill="#1e293b">Lý thuyết &amp; Thiết kế</text>
+          <text x="87" y="52" text-anchor="middle" font-size="8.6" fill="#475569">• Nghiên cứu Face Mesh 478 mốc</text>
+          <text x="87" y="64" text-anchor="middle" font-size="8.6" fill="#475569">• Thiết kế kiến trúc Edge AI</text>
+          <text x="87" y="76" text-anchor="middle" font-size="8.6" fill="#475569">• Xây dựng quy tắc ngưỡng</text>
+
+          <line x1="172" y1="45" x2="193" y2="45" stroke="#4f46e5" stroke-width="2" marker-end="url(#arrow1)"/>
+
+          <rect x="197" y="6" width="166" height="78" rx="10" fill="#f0f9ff" stroke="#0284c7" stroke-width="1.5"/>
+          <text x="280" y="23" text-anchor="middle" font-size="10.2" font-weight="800" fill="#0c4a6e">GIAI ĐOẠN 2</text>
+          <text x="280" y="37" text-anchor="middle" font-size="9.8" font-weight="700" fill="#1e293b">Chế tạo nguyên mẫu</text>
+          <text x="280" y="52" text-anchor="middle" font-size="8.6" fill="#475569">• Lọc kính kép &amp; State Flag</text>
+          <text x="280" y="64" text-anchor="middle" font-size="8.6" fill="#475569">• Quét điện thoại/tài liệu</text>
+          <text x="280" y="76" text-anchor="middle" font-size="8.6" fill="#475569">• Server Docker + MongoDB Atlas</text>
+
+          <line x1="365" y1="45" x2="386" y2="45" stroke="#4f46e5" stroke-width="2" marker-end="url(#arrow1)"/>
+
+          <rect x="390" y="6" width="166" height="78" rx="10" fill="#ecfdf5" stroke="#10b981" stroke-width="1.5"/>
+          <text x="473" y="23" text-anchor="middle" font-size="10.2" font-weight="800" fill="#065f46">GIAI ĐOẠN 3</text>
+          <text x="473" y="37" text-anchor="middle" font-size="9.8" font-weight="700" fill="#1e293b">Thực nghiệm &amp; Đánh giá</text>
+          <text x="473" y="52" text-anchor="middle" font-size="8.6" fill="#475569">• Đợt 1: 10 kịch bản kỹ thuật</text>
+          <text x="473" y="64" text-anchor="middle" font-size="8.6" fill="#475569">• Đợt 2: 10 HS (Precision/Recall/F1)</text>
+          <text x="473" y="76" text-anchor="middle" font-size="8.6" fill="#475569">• Đo hiệu năng &amp; độ trễ LAN</text>
+        </svg>
+        <div class="caption"><b>Hình 1:</b> Quy trình phương pháp nghiên cứu và phát triển nguyên mẫu FocusGuard <i>(Đồ họa do học sinh tự thiết kế và thực hiện)</i>.</div>
+      </div>
+    </div>
+  </div>
+
+  <footer class="slide-footer">
+    <span>FOCUSGUARD – HỆ THỐNG HỖ TRỢ GIÁM SÁT THI TRỰC TUYẾN ỨNG DỤNG EDGE AI &amp; THỊ GIÁC MÁY TÍNH</span>
+    <span>Lĩnh vực: Công nghệ thông tin • Trang 1/4</span>
+  </footer>
+</section>
+
+<!-- ==================== TRANG 2: QUÁ TRÌNH THỰC HIỆN ==================== -->
+<section class="slide">
+  <header class="sub-header">
+    <div class="sub-header-left">
+      <span class="page-pill">Trang 2 / 4</span>
+      <h2>QUÁ TRÌNH THỰC HIỆN, KIẾN TRÚC &amp; THUẬT TOÁN</h2>
+    </div>
+    <div class="sub-header-right">FOCUSGUARD • Công nghệ thông tin</div>
+  </header>
+
+  <div class="content-area grid-12">
+    <!-- Cột trái: Các bước thực hiện -->
+    <div class="card">
+      <div class="section-heading">
+        <span class="section-num">3</span>
+        <h3>Quy trình thiết kế &amp; chế tạo sản phẩm</h3>
+      </div>
+
+      <div class="step-list">
+        <div class="step-item">
+          <span class="step-badge">Bước 1</span>
+          <div>
+            <h4>Phân tích bài toán &amp; Đặc tả hành vi giám sát</h4>
+            <p>Xác định các nhóm hành vi bất thường cần theo dõi khi làm bài trên máy tính: quay đầu lệch hướng, cúi/ngửa đầu quá mức, rời khung hình, có người thứ hai, xuất hiện điện thoại/tài liệu, chuyển tab/thu nhỏ cửa sổ, thoát toàn màn hình, mở nhiều tab và đăng nhập trùng tài khoản.</p>
+          </div>
+        </div>
+
+        <div class="step-item">
+          <span class="step-badge">Bước 2</span>
+          <div>
+            <h4>Xây dựng lõi Edge AI trên trình duyệt thí sinh</h4>
+            <p>Tích hợp <b>MediaPipe Face Mesh</b> (<code>640×480</code>, 478 điểm mốc) song song <b>Object Detector (EfficientDet-Lite0)</b> quét vật dụng. Cài đặt ước lượng tư thế đầu, bộ lọc kính mắt kép, khóa trung tâm, cờ trạng thái (<code>State Flag</code>), ép toàn màn hình và <code>BroadcastChannel</code> phát hiện đa tab.</p>
+          </div>
+        </div>
+
+        <div class="step-item">
+          <span class="step-badge">Bước 3</span>
+          <div>
+            <h4>Phát triển máy chủ, CSDL &amp; Đồng bộ thời gian thực</h4>
+            <p>Xây dựng <b>Express + Socket.IO + Mongoose</b> kết nối <b>MongoDB Atlas</b> phân tách độc lập theo <code>room_code</code>. Tối ưu độ trễ bằng cách phát cảnh báo cho giám thị <i>trước khi ghi CSDL nền</i>; lưu ảnh bằng chứng <code>.jpg</code> riêng trên ổ đĩa và duy trì nhịp tim (Heartbeat) <b>2 giây/lần</b>.</p>
+          </div>
+        </div>
+
+        <div class="step-item">
+          <span class="step-badge">Bước 4</span>
+          <div>
+            <h4>Hoàn thiện quản lý đề thi, chống lộ đề &amp; Đóng gói</h4>
+            <p>Hỗ trợ nhập đề đa định dạng (<code>.xlsx</code>, <code>DOCX</code>, <code>PDF</code>, <code>TXT</code>, <code>MD</code>, <code>JSON</code>), 4 dạng câu hỏi, xáo đề tất định theo mã đề + SBD, ẩn nội dung đề khỏi giao diện quản trị, chấm điểm phía máy chủ, xuất Excel/phiếu PDF và đóng gói <b>Docker Compose</b>.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Cột phải: Kiến trúc tổng thể + Thuật toán cốt lõi -->
+    <div class="col-stack">
+      <div class="card" style="padding: 12px 15px;">
+        <div class="section-heading" style="margin-bottom: 7px;">
+          <span class="section-num">A</span>
+          <h3>Kiến trúc xử lý biên (Edge AI) &amp; Luồng dữ liệu</h3>
+        </div>
+        <svg viewBox="0 0 660 172" width="100%" height="164" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <marker id="arrB" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#2563eb" />
+            </marker>
+            <marker id="arrG" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#059669" />
+            </marker>
+          </defs>
+
+          <!-- Client Box -->
+          <rect x="4" y="6" width="200" height="160" rx="12" fill="#eff6ff" stroke="#3b82f6" stroke-width="1.6"/>
+          <text x="104" y="25" text-anchor="middle" font-size="10.4" font-weight="800" fill="#1d4ed8">MÁY TRẠM THÍ SINH (EDGE AI)</text>
+          <rect x="14" y="34" width="180" height="33" rx="7" fill="#ffffff" stroke="#93c5fd"/>
+          <text x="104" y="48" text-anchor="middle" font-size="8.8" font-weight="700" fill="#0f172a">Webcam 640×480 (Không lưu video thô)</text>
+          <text x="104" y="60" text-anchor="middle" font-size="8.1" fill="#475569">Face Mesh (478 mốc) + EfficientDet-Lite0</text>
+
+          <rect x="14" y="73" width="180" height="44" rx="7" fill="#ffffff" stroke="#93c5fd"/>
+          <text x="104" y="88" text-anchor="middle" font-size="8.8" font-weight="700" fill="#0f172a">Phân tích hành vi &amp; Chống đa nhiệm</text>
+          <text x="104" y="100" text-anchor="middle" font-size="8" fill="#475569">Head Pose • Lọc kính kép • Center-Lock</text>
+          <text x="104" y="111" text-anchor="middle" font-size="8" fill="#475569">State Flag • Fullscreen • BroadcastChannel</text>
+
+          <rect x="14" y="123" width="180" height="34" rx="7" fill="#dbeafe" stroke="#60a5fa"/>
+          <text x="104" y="137" text-anchor="middle" font-size="8.6" font-weight="700" fill="#1e40af">Chụp ảnh thu nhỏ (gói 30–40 KB)</text>
+          <text x="104" y="149" text-anchor="middle" font-size="8" fill="#1e3a8a">Chỉ gửi khi vi phạm • Nhịp tim 2s/lần</text>
+
+          <!-- Arrows Client -> Server -->
+          <line x1="206" y1="62" x2="255" y2="62" stroke="#2563eb" stroke-width="1.8" marker-end="url(#arrB)"/>
+          <text x="230" y="44" text-anchor="middle" font-size="7.8" font-weight="700" fill="#1d4ed8">JSON</text>
+          <text x="230" y="54" text-anchor="middle" font-size="7.8" font-weight="700" fill="#1d4ed8">~0,6 KB</text>
+          <line x1="206" y1="118" x2="255" y2="118" stroke="#059669" stroke-width="1.8" marker-end="url(#arrG)"/>
+          <text x="230" y="100" text-anchor="middle" font-size="7.8" font-weight="700" fill="#047857">Gói ảnh</text>
+          <text x="230" y="110" text-anchor="middle" font-size="7.8" font-weight="700" fill="#047857">30–40 KB</text>
+
+          <!-- Server Box -->
+          <rect x="260" y="6" width="212" height="160" rx="12" fill="#f5f3ff" stroke="#7c3aed" stroke-width="1.6"/>
+          <text x="366" y="25" text-anchor="middle" font-size="10.4" font-weight="800" fill="#5b21b6">MÁY CHỦ DOCKER (NODE + NGINX)</text>
+          <rect x="270" y="34" width="192" height="38" rx="7" fill="#ffffff" stroke="#c4b5fd"/>
+          <text x="366" y="49" text-anchor="middle" font-size="8.7" font-weight="700" fill="#0f172a">Express + Socket.IO (1 phòng/container)</text>
+          <text x="366" y="62" text-anchor="middle" font-size="8" fill="#475569">Phát trước khi ghi • Chấm điểm • Nhịp tim 2s</text>
+
+          <rect x="272" y="78" width="94" height="79" rx="7" fill="#ffffff" stroke="#a78bfa"/>
+          <text x="319" y="94" text-anchor="middle" font-size="9.2" font-weight="800" fill="#4c1d95">MongoDB Atlas</text>
+          <text x="319" y="109" text-anchor="middle" font-size="8.2" fill="#475569">• Lọc room_code</text>
+          <text x="319" y="121" text-anchor="middle" font-size="8.2" fill="#475569">• Tài khoản &amp; Phiên</text>
+          <text x="319" y="133" text-anchor="middle" font-size="8.2" fill="#475569">• Bộ đề &amp; Lịch thi</text>
+          <text x="319" y="145" text-anchor="middle" font-size="8.2" fill="#475569">• Nhật ký vi phạm</text>
+
+          <rect x="373" y="78" width="88" height="79" rx="7" fill="#ecfdf5" stroke="#34d399"/>
+          <text x="417" y="94" text-anchor="middle" font-size="9.2" font-weight="800" fill="#065f46">Lưu đĩa LAN</text>
+          <text x="417" y="110" text-anchor="middle" font-size="8.2" fill="#047857">Tệp ảnh .jpg</text>
+          <text x="417" y="122" text-anchor="middle" font-size="8.2" fill="#047857">riêng trên server</text>
+          <text x="417" y="135" text-anchor="middle" font-size="8" fill="#065f46">(Base64 chỉ dùng</text>
+          <text x="417" y="146" text-anchor="middle" font-size="8" fill="#065f46">để truyền tải)</text>
+
+          <!-- Arrow Server -> Admin -->
+          <line x1="474" y1="86" x2="508" y2="86" stroke="#2563eb" stroke-width="1.8" marker-end="url(#arrB)"/>
+          <text x="491" y="77" text-anchor="middle" font-size="8" font-weight="700" fill="#1d4ed8">&lt; 1 giây</text>
+
+          <!-- Admin Box -->
+          <rect x="513" y="6" width="141" height="160" rx="12" fill="#f0fdf4" stroke="#16a34a" stroke-width="1.6"/>
+          <text x="583" y="25" text-anchor="middle" font-size="10.8" font-weight="800" fill="#166534">DASHBOARD GIÁM THỊ</text>
+          <rect x="523" y="36" width="121" height="25" rx="6" fill="#ffffff" stroke="#86efac"/>
+          <text x="583" y="52" text-anchor="middle" font-size="8.8" font-weight="700" fill="#0f172a">Cảnh báo &amp; Ảnh bằng chứng</text>
+          <rect x="523" y="67" width="121" height="25" rx="6" fill="#ffffff" stroke="#86efac"/>
+          <text x="583" y="83" text-anchor="middle" font-size="8.8" font-weight="700" fill="#0f172a">Khóa / Mở &amp; Giải phóng phiên</text>
+          <rect x="523" y="98" width="121" height="25" rx="6" fill="#ffffff" stroke="#86efac"/>
+          <text x="583" y="114" text-anchor="middle" font-size="8.8" font-weight="700" fill="#0f172a">Nạp đề đa định dạng &amp; Lịch</text>
+          <rect x="523" y="129" width="121" height="27" rx="6" fill="#dcfce7" stroke="#4ade80"/>
+          <text x="583" y="146" text-anchor="middle" font-size="8.8" font-weight="700" fill="#166534">Xuất Excel &amp; Phiếu PDF</text>
+        </svg>
+        <div class="caption"><b>Hình 2:</b> Kiến trúc Client–Server ứng dụng Edge AI và luồng truyền sự kiện JSON (~0,6 KB) tách biệt gói ảnh thu nhỏ (30–40 KB) <i>(Đồ họa do học sinh tự thiết kế và thực hiện)</i>.</div>
+      </div>
+
+      <div class="card card-grow" style="padding: 12px 15px;">
+        <div class="section-heading" style="margin-bottom: 7px;">
+          <span class="section-num">B</span>
+          <h3>Cơ sở thuật toán &amp; Điểm mới cốt lõi</h3>
+        </div>
+        <div class="formula-grid">
+          <div class="formula-box">
+            <div class="fname">1. Ước lượng tư thế đầu (Head Pose)</div>
+            <code>headX = (|x_n − x_t| − |x_n − x_p|) / max(|x_p − x_t|; 0,08)</code>
+            <div class="fnote">Mũi <code>(x_n, y_n)</code>, mắt trái <code>(x_t, y_t)</code>, mắt phải <code>(x_p, y_p)</code>; <code>headY = y_n</code>. Ngưỡng: <code>|headX| &gt; 0,38</code> hoặc <code>headY ∉ [0,22; 0,88]</code> giữ <code>≥ 3 frame</code> &amp; <code>≥ 0,25s</code> (chịu 2 frame nhiễu).</div>
+          </div>
+          <div class="formula-box">
+            <div class="fname">2. Lọc nhiễu kính mắt kép &amp; Center-Lock</div>
+            <code>Loại khung phụ: Area &gt; 0,04 ∧ Dist(C_chính, C_phụ) &lt; 0,06</code>
+            <div class="fnote">Khắc phục tách 1 người đeo kính thành 2 mặt (Ghosting); giữ lại khung bao lớn nhất trong cụm khi ngồi xa và khóa khuôn mặt thí sinh ở trung tâm khung hình.</div>
+          </div>
+          <div class="formula-box">
+            <div class="fname">3. Cờ trạng thái (State Flag) &amp; Chống lặp</div>
+            <code>Normal → Violation (ghi 1 lần + ảnh) → Normal (đặt lại cờ)</code>
+            <div class="fnote">Mỗi loại vi phạm có cờ riêng, loại bỏ lỗi đếm lặp 30fps; khoảng chặn lặp cùng loại rút xuống <code>0,8s</code>. Kết hợp <b>Heartbeat 2s/lần</b> phát hiện đóng băng trình duyệt.</div>
+          </div>
+          <div class="formula-box">
+            <div class="fname">4. Nhận diện vật dụng (Object Detector)</div>
+            <code>EfficientDet-Lite0: chu kỳ quét 0,8s • ngưỡng tin cậy 0,5</code>
+            <div class="fnote">Phát hiện điện thoại di động hoặc tài liệu xuất hiện trước camera, tự động chụp ảnh bằng chứng và gửi cảnh báo về dashboard giám thị dưới 2 giây.</div>
+          </div>
+        </div>
+        <div class="caption"><b>Hình 3:</b> Tóm tắt cơ sở toán học và 4 cơ chế thuật toán cốt lõi cài đặt trong nguyên mẫu FocusGuard <i>(Đồ họa do học sinh tự thiết kế và thực hiện)</i>.</div>
+      </div>
+    </div>
+  </div>
+
+  <footer class="slide-footer">
+    <span>FOCUSGUARD – HỆ THỐNG HỖ TRỢ GIÁM SÁT THI TRỰC TUYẾN ỨNG DỤNG EDGE AI &amp; THỊ GIÁC MÁY TÍNH</span>
+    <span>Lĩnh vực: Công nghệ thông tin • Trang 2/4</span>
+  </footer>
+</section>
+
+<!-- ==================== TRANG 3: KẾT QUẢ ĐẠT ĐƯỢC ==================== -->
+<section class="slide">
+  <header class="sub-header">
+    <div class="sub-header-left">
+      <span class="page-pill">Trang 3 / 4</span>
+      <h2>KẾT QUẢ THỰC NGHIỆM, HIỆU NĂNG &amp; TÍNH NĂNG SẢN PHẨM</h2>
+    </div>
+    <div class="sub-header-right">FOCUSGUARD • Công nghệ thông tin</div>
+  </header>
+
+  <div class="content-area grid-7-5">
+    <!-- Cột trái: KPI + Bảng hiệu năng/Đợt 1 + Biểu đồ Đợt 2 & Độ trễ -->
+    <div class="col-stack">
+      <div class="card" style="padding: 11px 15px;">
+        <div class="section-heading" style="margin-bottom: 7px;">
+          <span class="section-num">4</span>
+          <h3>Kết quả thử nghiệm kỹ thuật, mở rộng &amp; đo hiệu năng</h3>
+        </div>
+
+        <div class="kpi-grid">
+          <div class="kpi-box indigo">
+            <div class="kpi-val">94,1%</div>
+            <div class="kpi-lbl">Precision (Đợt 2)</div>
+          </div>
+          <div class="kpi-box sky">
+            <div class="kpi-val">96,0%</div>
+            <div class="kpi-lbl">Recall (Đợt 2)</div>
+          </div>
+          <div class="kpi-box emerald">
+            <div class="kpi-val">95,0%</div>
+            <div class="kpi-lbl">Điểm F1 (200 lượt)</div>
+          </div>
+          <div class="kpi-box amber">
+            <div class="kpi-val">&lt; 1 giây</div>
+            <div class="kpi-lbl">Độ trễ LAN (10 máy)</div>
+          </div>
+        </div>
+
+        <table class="poster-table">
+          <thead>
+            <tr>
+              <th>Hạng mục đo / Kiểm thử</th>
+              <th>Kết quả đo thực tế</th>
+              <th>Ghi nhận kỹ thuật</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><b>Đợt 1 — 10 kịch bản kỹ thuật</b></td>
+              <td><span class="badge-green">9/10 đạt 5/5</span> • Thu nhỏ: 4/5</td>
+              <td>Đeo kính phản quang: <b>5/5 báo nhầm → 0/5</b> sau lọc; ngồi đúng 5 phút: 0 báo sai</td>
+            </tr>
+            <tr>
+              <td><b>Tốc độ &amp; Thời gian xử lý</b></td>
+              <td><span class="badge-inline">24 – 26 FPS</span> • <b>55 – 80 ms</b></td>
+              <td>Đo trên máy Intel Core i5-8250U, RAM 8 GB, webcam 720p, suy luận 640×480</td>
+            </tr>
+            <tr>
+              <td><b>Tài nguyên Client &amp; Thử tải</b></td>
+              <td>CPU <b>20–28%</b> • RAM <b>~420 MB</b></td>
+              <td>Thử tải 10 máy đồng thời trong 15 phút: CPU máy chủ <b>~35%</b>, 0% mất gói tin</td>
+            </tr>
+            <tr>
+              <td><b>Kích thước gói tin thực tế</b></td>
+              <td>JSON <b>~0,6 KB</b> • Ảnh <b>30–40 KB</b></td>
+              <td>Tách bạch rõ gói sự kiện JSON nhẹ và gói có đính kèm ảnh thu nhỏ</td>
+            </tr>
+          </tbody>
+        </table>
+        <div class="caption"><b>Bảng 1:</b> Tổng hợp kết quả kiểm thử kỹ thuật Đợt 1 và đo hiệu năng máy trạm/máy chủ <i>(Số liệu do học sinh tự đo và tổng hợp)</i>.</div>
+      </div>
+
+      <div class="card card-grow" style="padding: 11px 15px;">
+        <div class="section-heading" style="margin-bottom: 6px;">
+          <span class="section-num">5</span>
+          <h3>Phân tích Đợt 2 (10 học sinh) &amp; Độ trễ cảnh báo LAN</h3>
+        </div>
+        <div style="flex: 1; display: flex; align-items: center;">
+          <svg viewBox="0 0 650 162" width="100%" height="154" xmlns="http://www.w3.org/2000/svg">
+            <!-- Left chart: Confusion Matrix + Metrics Bar -->
+            <text x="155" y="13" text-anchor="middle" font-size="10.6" font-weight="800" fill="#1e1b4b">Thử nghiệm mở rộng (100 vi phạm, 100 bình thường)</text>
+
+            <!-- Mini Confusion Matrix 2x2 -->
+            <rect x="10" y="24" width="66" height="44" rx="6" fill="#dcfce7" stroke="#22c55e"/>
+            <text x="43" y="42" text-anchor="middle" font-size="14" font-weight="900" fill="#15803d">96</text>
+            <text x="43" y="57" text-anchor="middle" font-size="8" font-weight="700" fill="#166534">TP (Đúng)</text>
+
+            <rect x="82" y="24" width="66" height="44" rx="6" fill="#fee2e2" stroke="#f87171"/>
+            <text x="115" y="42" text-anchor="middle" font-size="14" font-weight="900" fill="#b91c1c">4</text>
+            <text x="115" y="57" text-anchor="middle" font-size="8" font-weight="700" fill="#991b1b">FN (Bỏ sót)</text>
+
+            <rect x="10" y="74" width="66" height="44" rx="6" fill="#fef3c7" stroke="#f59e0b"/>
+            <text x="43" y="92" text-anchor="middle" font-size="14" font-weight="900" fill="#b45309">6</text>
+            <text x="43" y="107" text-anchor="middle" font-size="8" font-weight="700" fill="#92400e">FP (Báo nhầm)</text>
+
+            <rect x="82" y="74" width="66" height="44" rx="6" fill="#dbeafe" stroke="#3b82f6"/>
+            <text x="115" y="92" text-anchor="middle" font-size="14" font-weight="900" fill="#1d4ed8">94</text>
+            <text x="115" y="107" text-anchor="middle" font-size="8" font-weight="700" fill="#1e40af">TN (Ổn định)</text>
+
+            <text x="79" y="133" text-anchor="middle" font-size="7.8" fill="#475569">4 FN: ngược sáng cửa sổ</text>
+            <text x="79" y="145" text-anchor="middle" font-size="7.8" fill="#475569">6 FP: cúi ghi chép kéo dài</text>
+
+            <!-- Precision / Recall / F1 Bars -->
+            <text x="164" y="37" font-size="9" font-weight="700" fill="#334155">Precision</text>
+            <rect x="164" y="42" width="128" height="14" rx="4" fill="#e2e8f0"/>
+            <rect x="164" y="42" width="120" height="14" rx="4" fill="#4f46e5"/>
+            <text x="298" y="53" font-size="9.5" font-weight="800" fill="#3730a3">94,1%</text>
+
+            <text x="164" y="75" font-size="9" font-weight="700" fill="#334155">Recall</text>
+            <rect x="164" y="80" width="128" height="14" rx="4" fill="#e2e8f0"/>
+            <rect x="164" y="80" width="123" height="14" rx="4" fill="#0284c7"/>
+            <text x="298" y="91" font-size="9.5" font-weight="800" fill="#0369a1">96,0%</text>
+
+            <text x="164" y="113" font-size="9" font-weight="700" fill="#334155">Điểm F1</text>
+            <rect x="164" y="118" width="128" height="14" rx="4" fill="#e2e8f0"/>
+            <rect x="164" y="118" width="121" height="14" rx="4" fill="#10b981"/>
+            <text x="298" y="129" font-size="9.5" font-weight="800" fill="#047857">95,0%</text>
+
+            <!-- Divider -->
+            <line x1="340" y1="10" x2="340" y2="154" stroke="#cbd5e1" stroke-dasharray="4 3"/>
+
+            <!-- Right chart: LAN Alert Latency -->
+            <text x="495" y="13" text-anchor="middle" font-size="10.6" font-weight="800" fill="#1e1b4b">Độ trễ cảnh báo LAN (10 máy trạm)</text>
+
+            <text x="356" y="37" font-size="8.8" font-weight="700" fill="#334155">Đổi tab / Thoát toàn màn hình</text>
+            <rect x="356" y="42" width="42" height="15" rx="4" fill="#10b981"/>
+            <text x="405" y="53" font-size="9.2" font-weight="800" fill="#047857">&lt; 0,3 giây (phát ngay)</text>
+
+            <text x="356" y="73" font-size="8.8" font-weight="700" fill="#334155">Nhiều người trong khung hình</text>
+            <rect x="356" y="78" width="70" height="15" rx="4" fill="#0ea5e9"/>
+            <text x="433" y="89" font-size="9.2" font-weight="800" fill="#0369a1">&lt; 0,5 giây (giữ 0,15s)</text>
+
+            <text x="356" y="109" font-size="8.8" font-weight="700" fill="#334155">Rời khung / Không tập trung</text>
+            <rect x="356" y="114" width="110" height="15" rx="4" fill="#6366f1"/>
+            <text x="473" y="125" font-size="9.2" font-weight="800" fill="#4338ca">&lt; 0,8 giây (giữ 0,25s)</text>
+
+            <text x="356" y="145" font-size="8.8" font-weight="700" fill="#334155">Điện thoại / Tài liệu (quét 0,8s)</text>
+            <rect x="356" y="150" width="215" height="11" rx="4" fill="#f59e0b"/>
+            <text x="577" y="159" font-size="9.2" font-weight="800" fill="#b45309">&lt; 2 giây</text>
+          </svg>
+        </div>
+        <div class="caption"><b>Biểu đồ 1:</b> Ma trận nhầm lẫn Đợt 2 (10 học sinh) và độ trễ cảnh báo theo từng loại vi phạm trên mạng LAN <i>(Đồ thị được tạo và do học sinh tự thực hiện)</i>.</div>
+      </div>
+    </div>
+
+    <!-- Cột phải: Tính năng hoàn thiện & Sơ đồ giao diện -->
+    <div class="card">
+      <div class="section-heading">
+        <span class="section-num">6</span>
+        <h3>Sản phẩm hoàn thiện &amp; Tính năng chính</h3>
+      </div>
+
+      <ul class="clean-list" style="margin-bottom: 8px;">
+        <li><b>Kiểm soát môi trường thi chặt chẽ:</b> Tự động ép <i>toàn màn hình</i>, phát hiện thoát màn hình, đổi tab/thu nhỏ cửa sổ, mở đa tab (<code>BroadcastChannel</code>), giữ <b>1 phiên/SBD</b> (báo <i>đăng nhập trùng</i>) và tự khôi phục bài làm khi tải lại trang.</li>
+        <li><b>Quản lý đề thi &amp; chống lộ đề:</b> Nạp đề từ <code>.xlsx</code>, <code>DOCX</code>, <code>PDF</code>, <code>TXT</code>, <code>MD</code>, <code>JSON</code> (giữ nguyên hình vẽ &amp; công thức); 4 dạng câu hỏi; xáo đề tất định theo mã đề + SBD; <i>không hiển thị đề trên màn hình quản trị</i>; đặt lịch phát đề &amp; tự nộp; chấm phía máy chủ (+ gợi ý LLM cho câu trả lời ngắn).</li>
+        <li><b>Dashboard Giám thị toàn diện:</b> Cập nhật trạng thái &amp; cảnh báo dưới 1 giây, xem ảnh bằng chứng <code>.jpg</code>, khóa/mở khóa, <i>giải phóng phiên đăng nhập</i>, xuất báo cáo Excel (<code>ExcelJS</code>) và tải <b>phiếu xác nhận bài làm (PDF)</b>.</li>
+      </ul>
+
+      <!-- Hình 4: Schematic UI Mockup (100% vector, NO faces, NO URLs, NO personal/school names) -->
+      <div style="margin-top: 10px; display: flex; flex-direction: column;">
+        <svg viewBox="0 0 460 228" width="100%" height="238" xmlns="http://www.w3.org/2000/svg">
+          <!-- Student UI Mockup (Top Half) -->
+          <rect x="4" y="3" width="452" height="106" rx="10" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.3"/>
+          <rect x="4" y="3" width="452" height="21" rx="10" fill="#312e81"/>
+          <text x="15" y="17" font-size="9" font-weight="800" fill="#ffffff">CỔNG THÍ SINH — CHẾ ĐỘ TOÀN MÀN HÌNH (PHONG1 • MÃ ĐỀ 02)</text>
+          <rect x="372" y="8" width="75" height="11" rx="5.5" fill="#10b981"/>
+          <text x="409" y="16" text-anchor="middle" font-size="7.2" font-weight="800" fill="#ffffff">EDGE AI: BẬT</text>
+
+          <!-- Question Card Left -->
+          <rect x="13" y="31" width="286" height="71" rx="7" fill="#ffffff" stroke="#cbd5e1"/>
+          <rect x="21" y="37" width="82" height="12" rx="4" fill="#e0e7ff"/>
+          <text x="62" y="46" text-anchor="middle" font-size="7.2" font-weight="800" fill="#3730a3">Câu 1 / 40 • Đã xáo đề</text>
+          <text x="21" y="60" font-size="8.4" font-weight="700" fill="#0f172a">Hỗ trợ trắc nghiệm 1/nhiều đáp án, Đúng/Sai &amp; trả lời ngắn...</text>
+          <rect x="21" y="66" width="130" height="14" rx="4" fill="#eef2ff" stroke="#4f46e5"/>
+          <text x="29" y="76" font-size="7.8" font-weight="700" fill="#312e81">● A. Phương án đã chọn</text>
+          <rect x="157" y="66" width="134" height="14" rx="4" fill="#ffffff" stroke="#cbd5e1"/>
+          <text x="165" y="76" font-size="7.8" fill="#475569">○ B. Phương án khác</text>
+          <rect x="21" y="83" width="130" height="14" rx="4" fill="#ffffff" stroke="#cbd5e1"/>
+          <text x="29" y="93" font-size="7.8" fill="#475569">○ C. Phương án khác</text>
+          <rect x="157" y="83" width="134" height="14" rx="4" fill="#ffffff" stroke="#cbd5e1"/>
+          <text x="165" y="93" font-size="7.8" fill="#475569">○ D. Phương án khác</text>
+
+          <!-- Exam Sidebar Right -->
+          <rect x="307" y="31" width="140" height="71" rx="7" fill="#ffffff" stroke="#cbd5e1"/>
+          <text x="316" y="43" font-size="8" font-weight="800" fill="#0f172a">Trạng thái AI &amp; Đếm ngược</text>
+          <rect x="316" y="48" width="122" height="5" rx="2.5" fill="#e2e8f0"/>
+          <rect x="316" y="48" width="80" height="5" rx="2.5" fill="#4f46e5"/>
+          <rect x="316" y="58" width="38" height="18" rx="4" fill="#ecfdf5" stroke="#86efac"/>
+          <text x="335" y="70" text-anchor="middle" font-size="7.2" font-weight="800" fill="#065f46">Mặt: 1</text>
+          <rect x="358" y="58" width="38" height="18" rx="4" fill="#ecfdf5" stroke="#86efac"/>
+          <text x="377" y="70" text-anchor="middle" font-size="7.2" font-weight="800" fill="#065f46">Vật: OK</text>
+          <rect x="400" y="58" width="38" height="18" rx="4" fill="#eff6ff" stroke="#93c5fd"/>
+          <text x="419" y="70" text-anchor="middle" font-size="7.2" font-weight="800" fill="#1d4ed8">34:12</text>
+          <rect x="316" y="82" width="122" height="14" rx="4" fill="#16a34a"/>
+          <text x="377" y="92" text-anchor="middle" font-size="7.8" font-weight="800" fill="#ffffff">Nộp Bài (Tự nộp hết giờ)</text>
+
+          <!-- Admin Dashboard UI Mockup (Bottom Half) -->
+          <rect x="4" y="117" width="452" height="108" rx="10" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.3"/>
+          <!-- Dark Sidebar -->
+          <rect x="4" y="117" width="106" height="108" rx="10" fill="#0f172a"/>
+          <text x="14" y="133" font-size="8.2" font-weight="800" fill="#ffffff">GIÁM THỊ ADMIN</text>
+          <rect x="11" y="140" width="92" height="14" rx="4" fill="#4f46e5"/>
+          <text x="17" y="150" font-size="7.2" font-weight="700" fill="#ffffff">• Cảnh báo &amp; Nhật ký</text>
+          <text x="17" y="165" font-size="7.2" fill="#cbd5e1">• Thí sinh &amp; Giải phiên</text>
+          <text x="17" y="179" font-size="7.2" fill="#cbd5e1">• Nạp đề (Ẩn nội dung)</text>
+          <text x="17" y="193" font-size="7.2" fill="#cbd5e1">• Lịch thi &amp; Mã đề</text>
+          <text x="17" y="207" font-size="7.2" fill="#cbd5e1">• Xuất Excel / Phiếu PDF</text>
+
+          <!-- KPI Cards in Admin Mockup -->
+          <rect x="118" y="124" width="66" height="26" rx="6" fill="#ffffff" stroke="#e2e8f0"/>
+          <text x="125" y="134" font-size="6.8" fill="#64748b">TRỰC TUYẾN</text>
+          <text x="125" y="146" font-size="10" font-weight="800" fill="#0f172a">10</text>
+
+          <rect x="190" y="124" width="66" height="26" rx="6" fill="#fef2f2" stroke="#fecaca"/>
+          <text x="197" y="134" font-size="6.8" fill="#b91c1c">CẢNH BÁO</text>
+          <text x="197" y="146" font-size="10" font-weight="800" fill="#b91c1c">3</text>
+
+          <rect x="262" y="124" width="90" height="26" rx="6" fill="#16a34a"/>
+          <text x="307" y="140" text-anchor="middle" font-size="7.6" font-weight="800" fill="#ffffff">Xuất Excel (.xlsx)</text>
+
+          <rect x="358" y="124" width="90" height="26" rx="6" fill="#0284c7"/>
+          <text x="403" y="140" text-anchor="middle" font-size="7.6" font-weight="800" fill="#ffffff">Phiếu bài làm PDF</text>
+
+          <!-- Log Table in Admin Mockup -->
+          <rect x="118" y="156" width="330" height="62" rx="6" fill="#ffffff" stroke="#e2e8f0"/>
+          <rect x="118" y="156" width="330" height="15" rx="6" fill="#f1f5f9"/>
+          <text x="126" y="166" font-size="6.8" font-weight="800" fill="#475569">THỜI GIAN</text>
+          <text x="176" y="166" font-size="6.8" font-weight="800" fill="#475569">MÃ SBD</text>
+          <text x="220" y="166" font-size="6.8" font-weight="800" fill="#475569">LOẠI VI PHẠM</text>
+          <text x="366" y="166" font-size="6.8" font-weight="800" fill="#475569">THAO TÁC / ẢNH</text>
+
+          <text x="126" y="185" font-size="7.2" fill="#334155">09:15:20</text>
+          <text x="176" y="185" font-size="7.2" font-weight="700" fill="#0f172a">TS-01</text>
+          <rect x="220" y="176" width="112" height="12" rx="4" fill="#fef3c7"/>
+          <text x="276" y="185" text-anchor="middle" font-size="6.8" font-weight="700" fill="#92400e">KHÔNG TẬP TRUNG (&lt;0,8s)</text>
+          <text x="366" y="185" font-size="7" font-weight="700" fill="#059669">Ảnh .jpg • Khóa</text>
+
+          <line x1="124" y1="194" x2="442" y2="194" stroke="#f1f5f9"/>
+
+          <text x="126" y="208" font-size="7.2" fill="#334155">09:18:04</text>
+          <text x="176" y="208" font-size="7.2" font-weight="700" fill="#0f172a">TS-02</text>
+          <rect x="220" y="199" width="124" height="12" rx="4" fill="#fee2e2"/>
+          <text x="282" y="208" text-anchor="middle" font-size="6.8" font-weight="700" fill="#b91c1c">ĐIỆN THOẠI / ĐỔI TAB</text>
+          <text x="366" y="208" font-size="7" font-weight="700" fill="#0284c7">Ảnh .jpg • Giải phiên</text>
+        </svg>
+        <div class="caption"><b>Hình 4:</b> Sơ đồ bố cục giao diện Cổng Thí sinh và Dashboard Giám thị <i>(Đồ họa do học sinh tự thiết kế và thực hiện)</i>.</div>
+      </div>
+    </div>
+  </div>
+
+  <footer class="slide-footer">
+    <span>FOCUSGUARD – HỆ THỐNG HỖ TRỢ GIÁM SÁT THI TRỰC TUYẾN ỨNG DỤNG EDGE AI &amp; THỊ GIÁC MÁY TÍNH</span>
+    <span>Lĩnh vực: Công nghệ thông tin • Trang 3/4</span>
+  </footer>
+</section>
+
+<!-- ==================== TRANG 4: Ý NGHĨA, KẾT LUẬN & HƯỚNG PHÁT TRIỂN ==================== -->
+<section class="slide">
+  <header class="sub-header">
+    <div class="sub-header-left">
+      <span class="page-pill">Trang 4 / 4</span>
+      <h2>Ý NGHĨA, KẾT LUẬN &amp; HƯỚNG PHÁT TRIỂN</h2>
+    </div>
+    <div class="sub-header-right">FOCUSGUARD • Công nghệ thông tin</div>
+  </header>
+
+  <div class="content-area" style="grid-template-rows: auto 1fr;">
+    <!-- 3 cột Ý nghĩa theo Phần 1 Mục V của B_a6.docx -->
+    <div class="value-grid">
+      <div class="value-card">
+        <h4>1. Ý nghĩa Khoa học &amp; Công nghệ</h4>
+        <ul class="clean-list">
+          <li>Minh họa cách kết hợp suy luận trực tiếp trên trình duyệt (<b>Edge AI</b>) với <b>Socket.IO</b> thời gian thực và <b>MongoDB Atlas</b> để giảm tải mạng nội bộ (không truyền video thô).</li>
+          <li>Giải quyết trực diện các nhiễu thực tiễn: gộp điểm tách do phản xạ gọng kính (<i>Ghosting</i>) và chuẩn hóa bộ đếm bằng <i>Cờ trạng thái (State Flag)</i>.</li>
+        </ul>
+      </div>
+
+      <div class="value-card teal">
+        <h4>2. Ý nghĩa Thực tiễn</h4>
+        <ul class="clean-list">
+          <li>Cung cấp cho giám thị công cụ theo dõi tập trung (<i>Dashboard trực quan</i>), giảm bỏ sót vi phạm, chủ động khóa/mở khóa màn hình và giải phóng phiên khi cần.</li>
+          <li>Cung cấp nhật ký vi phạm, ảnh bằng chứng <code>.jpg</code>, báo cáo <b>Excel</b> và <b>phiếu xác nhận bài làm (PDF)</b> phục vụ tổng hợp, đối soát sau giờ kiểm tra.</li>
+        </ul>
+      </div>
+
+      <div class="value-card sky">
+        <h4>3. Ý nghĩa Kinh tế &amp; Xã hội</h4>
+        <ul class="clean-list">
+          <li>Chạy hoàn toàn trên nền tảng web và hạ tầng phòng máy sẵn có, không đòi hỏi máy chủ phần cứng đắt đỏ; đóng gói <b>Docker</b> giúp cài đặt nhanh chỉ với một lệnh.</li>
+          <li>Chi phí triển khai thấp, bảo vệ quyền riêng tư hình ảnh học sinh, phù hợp điều kiện các trường phổ thông và góp phần nâng cao tính nghiêm minh trong kiểm tra.</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- Kết luận & Hướng phát triển -->
+    <div class="content-area grid-12" style="margin-top: 0;">
+      <div class="card">
+        <div class="section-heading">
+          <span class="section-num">7</span>
+          <h3>Kết luận &amp; Đánh giá khách quan</h3>
+        </div>
+
+        <div class="conclusion-banner">
+          <p><strong>Kết quả đạt được:</strong> Nguyên mẫu <b>FocusGuard</b> vận hành ổn định trên mạng LAN với đầy đủ chức năng giám sát hành vi (tư thế đầu, rời khung hình, người thứ hai, điện thoại/tài liệu, chuyển tab/toàn màn hình), quản lý đề đa định dạng &amp; chống lộ đề, đạt <b>Precision 94,1%</b>, <b>Recall 96,0%</b>, <b>F1 95,0%</b>, tốc độ <b>24–26 FPS</b> và độ trễ cảnh báo <b>&lt; 1 giây</b>.</p>
+        </div>
+
+        <ul class="clean-list">
+          <li><b>Định vị đúng vai trò:</b> Đây là công cụ <i>hỗ trợ giám thị</i> dựa trên mô hình tiền huấn luyện và quy tắc ngưỡng, không phải mô hình học sâu tự huấn luyện và không thay thế hoàn toàn sự giám sát của con người.</li>
+          <li><b>Giới hạn kiến trúc &amp; thuật toán:</b> Logic phát hiện chạy phía trình duyệt có thể bị can thiệp (DevTools, camera ảo); lọc diện tích <code>0,04</code> có thể ảnh hưởng khi ngồi xa, khoảng cách tâm <code>0,06</code> có thể gộp 2 người đứng quá sát; ánh sáng ngược gây 4 lượt bỏ sót.</li>
+          <li><b>Giới hạn quy mô thực nghiệm:</b> Đợt mở rộng mới thực hiện với 10 học sinh và thử tải 10 máy trạm; góc 25°–35° ước lượng thủ công, cần mở rộng đo lặp đa phòng máy.</li>
+        </ul>
+      </div>
+
+      <div class="card">
+        <div class="section-heading">
+          <span class="section-num">8</span>
+          <h3>Kiến nghị &amp; Hướng phát triển</h3>
+        </div>
+
+        <p style="margin-bottom: 12px;"><b>Kiến nghị áp dụng:</b> Có thể triển khai thử nghiệm nội bộ trong các buổi kiểm tra trên máy tính tại phòng Tin học để tiếp tục đánh giá hiệu quả hỗ trợ giám thị trên thực tế.</p>
+
+        <div style="margin-top: 4px; display: flex; flex-direction: column;">
+          <svg viewBox="0 0 640 164" width="100%" height="186" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <marker id="arrP" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="#4f46e5" />
+              </marker>
+            </defs>
+
+            <!-- Box 1 -->
+            <rect x="6" y="4" width="296" height="72" rx="10" fill="#eef2ff" stroke="#6366f1" stroke-width="1.5"/>
+            <rect x="16" y="13" width="66" height="17" rx="8.5" fill="#4f46e5"/>
+            <text x="49" y="25" text-anchor="middle" font-size="8.6" font-weight="800" fill="#ffffff">HƯỚNG 1</text>
+            <text x="90" y="25" font-size="10.8" font-weight="800" fill="#1e1b4b">Đối soát bảo mật phía máy chủ</text>
+            <text x="16" y="44" font-size="9.3" fill="#334155">• Đối chiếu số sự kiện và chuỗi nhịp tim với thời gian</text>
+            <text x="23" y="57" font-size="9.3" fill="#334155">trực tuyến để phát hiện hành vi vô hiệu hóa phía trình</text>
+            <text x="23" y="69" font-size="9.3" fill="#334155">duyệt và tăng tính tin cậy của dữ liệu giám sát.</text>
+
+            <line x1="304" y1="40" x2="332" y2="40" stroke="#4f46e5" stroke-width="1.8" marker-end="url(#arrP)"/>
+
+            <!-- Box 2 -->
+            <rect x="336" y="4" width="298" height="72" rx="10" fill="#f0f9ff" stroke="#0284c7" stroke-width="1.5"/>
+            <rect x="346" y="13" width="66" height="17" rx="8.5" fill="#0284c7"/>
+            <text x="379" y="25" text-anchor="middle" font-size="8.6" font-weight="800" fill="#ffffff">HƯỚNG 2</text>
+            <text x="420" y="25" font-size="10.8" font-weight="800" fill="#0c4a6e">Hiệu chỉnh ánh sáng theo từng phòng</text>
+            <text x="346" y="44" font-size="9.3" fill="#334155">• Hiệu chỉnh linh hoạt bộ ngưỡng nhận diện theo điều</text>
+            <text x="353" y="57" font-size="9.3" fill="#334155">kiện ánh sáng từng phòng máy để giảm tối đa các</text>
+            <text x="353" y="69" font-size="9.3" fill="#334155">trường hợp bỏ sót khi ánh sáng chiếu ngược.</text>
+
+            <!-- Box 3 -->
+            <rect x="6" y="88" width="296" height="72" rx="10" fill="#ecfdf5" stroke="#10b981" stroke-width="1.5"/>
+            <rect x="16" y="97" width="66" height="17" rx="8.5" fill="#059669"/>
+            <text x="49" y="109" text-anchor="middle" font-size="8.6" font-weight="800" fill="#ffffff">HƯỚNG 3</text>
+            <text x="90" y="109" font-size="10.8" font-weight="800" fill="#065f46">Thử tải quy mô 30 – 40 máy trạm</text>
+            <text x="16" y="128" font-size="9.3" fill="#334155">• Mở rộng thực nghiệm lặp qua nhiều buổi, nhiều phòng</text>
+            <text x="23" y="141" font-size="9.3" fill="#334155">máy ở quy mô lớp học đầy đủ (30–40 máy đồng thời)</text>
+            <text x="23" y="153" font-size="9.3" fill="#334155">kết hợp đo góc đầu bằng thiết bị đo chuẩn hóa.</text>
+
+            <line x1="304" y1="124" x2="332" y2="124" stroke="#4f46e5" stroke-width="1.8" marker-end="url(#arrP)"/>
+
+            <!-- Box 4 -->
+            <rect x="336" y="88" width="298" height="72" rx="10" fill="#fffbeb" stroke="#d97706" stroke-width="1.5"/>
+            <rect x="346" y="97" width="66" height="17" rx="8.5" fill="#d97706"/>
+            <text x="379" y="109" text-anchor="middle" font-size="8.6" font-weight="800" fill="#ffffff">HƯỚNG 4</text>
+            <text x="420" y="109" font-size="10.8" font-weight="800" fill="#92400e">Giám sát âm thanh &amp; Ảnh thẻ thí sinh</text>
+            <text x="346" y="128" font-size="9.3" fill="#334155">• Bổ sung nhận diện hành vi trao đổi bằng âm thanh</text>
+            <text x="353" y="141" font-size="9.3" fill="#334155">và tích hợp bước đối chiếu ảnh thẻ thí sinh trước</text>
+            <text x="353" y="153" font-size="9.3" fill="#334155">khi vào phòng thi để chống thi hộ.</text>
+          </svg>
+          <div class="caption"><b>Hình 5:</b> Lộ trình nâng cấp và mở rộng nghiên cứu tiếp theo của hệ thống FocusGuard <i>(Đồ họa do học sinh tự thiết kế và thực hiện)</i>.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <footer class="slide-footer">
+    <span>FOCUSGUARD – HỆ THỐNG HỖ TRỢ GIÁM SÁT THI TRỰC TUYẾN ỨNG DỤNG EDGE AI &amp; THỊ GIÁC MÁY TÍNH</span>
+    <span>Lĩnh vực: Công nghệ thông tin • Trang 4/4</span>
+  </footer>
+</section>
+
+</body>
+</html>
