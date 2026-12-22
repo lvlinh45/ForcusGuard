@@ -8,16 +8,26 @@
  */
 
 export const AI_THRESHOLDS = {
-  CONFIRM_FRAMES: 18, // ~1 giây liên tục (theo báo cáo kỹ thuật FocusGuard)
-  BIOMETRIC_CONFIRM_FRAMES: 30, // ~1.5 giây để tránh báo nhầm khi chớp mắt bình thường
+  CONFIRM_DURATION_MS: 250, // điều kiện phải giữ liên tục 0.25s -> phản hồi gần như tức thì
+  BIOMETRIC_CONFIRM_DURATION_MS: 600, // sinh trắc cần lâu hơn để loại trừ chớp mắt bình thường
+  MIN_CONFIRM_FRAMES: 3, // tối thiểu 3 frame để không bắt nhầm 1 frame nhiễu
+  MAX_MISS_FRAMES: 2, // chịu được 2 frame nhiễu liên tiếp, không reset đồng hồ xác nhận giữa chừng
+  MULTI_PERSON_DURATION_MS: 150, // phát hiện người thứ 2: báo gần như tức thì
+  OBJECT_DETECTION_ENABLED: true, // bật/tắt AI nhận diện vật dụng (điện thoại/tài liệu)
+  OBJECT_SCAN_INTERVAL_MS: 800, // quét 1 lần/0.8s để không làm chậm FaceMesh
+  OBJECT_SCORE_THRESHOLD: 0.5, // ngưỡng tin cậy phát hiện vật dụng
+  OBJECT_ALERT_COOLDOWN_MS: 3000,
   START_GRACE_MS: 5000, // 5 giây ổn định camera & ánh sáng sau khi vào phòng
-  DEBOUNCE_DELAY_MS: 4000,
+  DEBOUNCE_DELAY_MS: 800, // 0.8s: chặn spam cùng một loại vi phạm, vẫn đảm bảo phản hồi dưới 1 giây
+  FACE_MESH_MAX_FACES: 4, // giữ đủ 4 khuôn mặt để bộ lọc kính và phát hiện nhiều người hoạt động đúng
+  FACE_MESH_MIN_DETECTION_CONFIDENCE: 0.5, // hạ xuống mức nhạy nhất: bắt được mặt ở góc nghiêng/ánh sáng yếu
+  FACE_MESH_MIN_TRACKING_CONFIDENCE: 0.5, // tracking bám mặt liên tục, không rơi khung giữa các frame
   HEAD_YAW_MAX: 0.38,
   HEAD_Y_MIN: 0.22,
   HEAD_Y_MAX: 0.88,
   EAR_MIN: 0.15,
   MAR_MAX: 0.68,
-  MIN_PRIMARY_AREA: 0.012,
+  MIN_PRIMARY_AREA: 0.008, // hạ từ 0.012: nhận được cả khi thí sinh ngồi xa camera (mặt nhỏ trong khung)
   GLASS_GHOST_AREA: 0.04,
   GLASS_GHOST_DIST: 0.06,
 };

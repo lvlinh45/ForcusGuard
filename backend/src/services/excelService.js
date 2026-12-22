@@ -1,4 +1,6 @@
 const ExcelJS = require('exceljs');
+const fs = require('fs');
+const { getSnapshotFilePath } = require('../utils/snapshotStorage');
 
 /**
  * Generates an in-memory .xlsx report workbook for a given room's violations and student sessions.
@@ -17,12 +19,15 @@ async function buildRoomReportWorkbook(roomCode, logs, students) {
         { header: 'Họ và Tên', key: 'student_name', width: 28 },
         { header: 'Loại Vi Phạm', key: 'violation_type', width: 26 },
         { header: 'Chi Tiết', key: 'details', width: 45 },
-        { header: 'Ảnh Bằng Chứng (Server)', key: 'snapshot_status', width: 32 }
+        { header: 'Ảnh Bằng Chứng', key: 'snapshot_status', width: 28 }
     ];
 
     logsSheet.getRow(1).font = { bold: true };
-    logs.forEach((log, idx) => {
-        logsSheet.addRow({
+    // Ảnh được nhúng trực tiếp vào workbook (không chỉ ghi đường dẫn).
+    // getSnapshotFilePath giới hạn tên file trong thư mục snapshot đã cấu hình.
+    for (let idx = 0; idx < logs.length; idx += 1) {
+        const log = logs[idx];
+        const row = logsSheet.addRow({
             stt: idx + 1,
             room_code: log.room_code || roomCode,
             timestamp: log.timestamp,
@@ -31,10 +36,45 @@ async function buildRoomReportWorkbook(roomCode, logs, students) {
             violation_type: log.violation_type,
             details: log.details,
             snapshot_status: log.snapshot_filename
-                ? `File .jpg nội bộ (${log.snapshot_filename})`
+                ? `Đã nhúng ảnh: ${log.snapshot_filename}`
                 : 'Không có ảnh'
         });
-    });
+
+        row.height = 76;
+        if (!log.snapshot_filename) continue;
+
+        try {
+            const imagePath = getSnapshotFilePath(log.snapshot_filename);
+            if (!imagePath || !fs.existsSync(imagePath)) {
+                row.getCell('snapshot_status').value = `Không tìm thấy ảnh: ${log.snapshot_filename}`;
+                continue;
+            }
+
+            const imageBuffer = fs.readFileSync(imagePath);
+            // File hiện được lưu đuôi .jpg; nhận diện nội dung thực tế để
+            // hỗ trợ cả JPEG lẫn PNG mà không làm thay đổi cơ chế lưu ảnh.
+            let extension = 'jpeg';
+            if (imageBuffer.length >= 8 &&
+                imageBuffer[0] === 0x89 && imageBuffer[1] === 0x50 &&
+                imageBuffer[2] === 0x4E && imageBuffer[3] === 0x47) {
+                extension = 'png';
+            } else if (!(imageBuffer[0] === 0xFF && imageBuffer[1] === 0xD8)) {
+                row.getCell('snapshot_status').value = 'Ảnh không đúng định dạng JPEG/PNG';
+                continue;
+            }
+
+            const imageId = workbook.addImage({ buffer: imageBuffer, extension });
+            // Cột H là cột ảnh bằng chứng; ExcelJS dùng chỉ số hàng/cột từ 0.
+            logsSheet.addImage(imageId, {
+                tl: { col: 7, row: row.number - 1 },
+                br: { col: 8, row: row.number },
+                editAs: 'oneCell'
+            });
+            row.getCell('snapshot_status').value = 'Đã đính kèm ảnh trong Excel';
+        } catch (imageError) {
+            row.getCell('snapshot_status').value = `Lỗi đọc ảnh: ${imageError.message}`;
+        }
+    }
 
     const studentsSheet = workbook.addWorksheet('Danh sách thí sinh');
     studentsSheet.columns = [

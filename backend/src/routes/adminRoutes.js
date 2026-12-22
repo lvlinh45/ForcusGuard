@@ -1,6 +1,7 @@
 const express = require('express');
 const env = require('../config/env');
 const Account = require('../models/Account');
+const Room = require('../models/Room');
 const StudentSession = require('../models/StudentSession');
 const ViolationLog = require('../models/ViolationLog');
 const { requireAuth } = require('../middleware/authMiddleware');
@@ -8,17 +9,14 @@ const { hashPassword } = require('../utils/auth');
 const { getVietnamTimeString } = require('../utils/time');
 const { getSnapshotFilePath, deleteRoomSnapshots } = require('../utils/snapshotStorage');
 const { buildRoomReportWorkbook } = require('../services/excelService');
+const { getLiveStudentIds } = require('../socket/socketHandler');
 
 const router = express.Router();
 
-function resolveRoom(req) {
-    return (req.query.room || req.body?.room_code || req.user?.room_code || env.ROOM_CODE)
-        .trim()
-        .toUpperCase();
-}
+const { resolveRoom } = require('../utils/roomContext');
 
 // Lấy nhật ký vi phạm theo phòng
-router.get('/logs', requireAuth(['admin']), async (req, res) => {
+router.get('/logs', requireAuth(['proctor']), async (req, res) => {
     try {
         const room = resolveRoom(req);
         const logs = await ViolationLog.find({ room_code: room }).sort({ createdAt: -1 }).lean();
@@ -28,19 +26,68 @@ router.get('/logs', requireAuth(['admin']), async (req, res) => {
     }
 });
 
-// Lấy danh sách phiên thí sinh theo phòng
-router.get('/students', requireAuth(['admin']), async (req, res) => {
+// Lấy danh sách phiên thí sinh theo phòng (tự đồng bộ trạng thái thật)
+router.get('/students', requireAuth(['proctor']), async (req, res) => {
     try {
         const room = resolveRoom(req);
-        const students = await StudentSession.find({ room_code: room }).sort({ createdAt: -1 }).lean();
-        res.json(students);
+        const io = req.app.get('io');
+        const sessions = await StudentSession.find({ room_code: room }).sort({ createdAt: -1 }).lean();
+        const staleHeartbeatMs = Math.max(5000, Number(env.HEARTBEAT_TIMEOUT_MS) || 15000);
+        const now = Date.now();
+        const result = [];
+
+        for (const session of sessions) {
+            const studentId = session.student_id;
+            let status = session.status;
+
+            // "Đã nộp bài" chỉ đúng khi có mốc thời gian nộp thật
+            if (status === 'submitted' && !session.exam_result?.submitted_at) {
+                status = 'active';
+                await StudentSession.updateOne(
+                    { room_code: room, student_id: studentId, status: 'submitted' },
+                    { $set: { status: 'active' } }
+                );
+            }
+
+            // Còn trạng thái đang làm bài nhưng đã quá lâu không có heartbeat và không còn kết nối
+            if (status === 'active' || status === 'heartbeat_lost') {
+                const lastBeat = session.last_heartbeat_at ? new Date(session.last_heartbeat_at).getTime() : 0;
+                const stale = !lastBeat || now - lastBeat > staleHeartbeatMs;
+                if (stale) {
+                    let alive = 0;
+                    if (io) {
+                        try {
+                            const sockets = await io.in(`student:${room}:${studentId}`).fetchSockets();
+                            alive = sockets.length;
+                        } catch {
+                            alive = 0;
+                        }
+                    }
+                    if (alive === 0) {
+                        status = 'disconnected';
+                        await StudentSession.updateOne(
+                            { room_code: room, student_id: studentId, status: { $in: ['active', 'heartbeat_lost'] } },
+                            { $set: { status: 'disconnected', ai_active: false, camera_active: false } }
+                        );
+                    }
+                }
+            }
+
+            result.push({
+                ...session,
+                status,
+                has_submitted: status === 'submitted' && Boolean(session.exam_result?.submitted_at)
+            });
+        }
+
+        res.json(result);
     } catch (err) {
         res.status(500).json({ success: false, message: err.message });
     }
 });
 
 // Lấy hồ sơ + nhật ký vi phạm chi tiết của 1 thí sinh
-router.get('/student/:student_id', requireAuth(['admin']), async (req, res) => {
+router.get('/student/:student_id', requireAuth(['proctor']), async (req, res) => {
     try {
         const room = resolveRoom(req);
         const studentId = String(req.params.student_id || '').trim().toUpperCase();
@@ -74,7 +121,7 @@ router.get('/student/:student_id', requireAuth(['admin']), async (req, res) => {
 });
 
 // Khóa hoặc mở khóa màn hình thí sinh (theo báo cáo gốc FocusGuard)
-router.post('/students/:student_id/lock', requireAuth(['admin']), async (req, res) => {
+router.post('/students/:student_id/lock', requireAuth(['proctor']), async (req, res) => {
     try {
         const room = resolveRoom(req);
         const studentId = String(req.params.student_id || '').trim().toUpperCase();
@@ -84,6 +131,18 @@ router.post('/students/:student_id/lock', requireAuth(['admin']), async (req, re
         const existingSession = await StudentSession.findOne({ room_code: room, student_id: studentId }).lean();
         if (!existingSession) {
             return res.status(404).json({ success: false, message: 'Không tìm thấy phiên thi của thí sinh!' });
+        }
+        // Giải phóng phiên: cho phép thí sinh đăng nhập lại (bị kẹt sau khi mất mạng / đổi máy).
+        if (req.body.release === true) {
+            const io = req.app.get('io');
+            if (io) {
+                io.to(`student:${room}:${studentId}`).emit('session_released', {
+                    message: 'Giám thị đã giải phóng phiên thi. Bạn có thể đăng nhập lại.'
+                });
+            }
+            await StudentSession.deleteOne({ room_code: room, student_id: studentId });
+            if (io) io.to(`room:${room}:admins`).emit('update_students_list');
+            return res.json({ success: true, released: true, student_id: studentId });
         }
 
         const nextThreshold = locked
@@ -116,10 +175,10 @@ router.post('/students/:student_id/lock', requireAuth(['admin']), async (req, re
 });
 
 // Quản lý danh sách tài khoản thí sinh trong phòng
-router.get('/accounts', requireAuth(['admin']), async (req, res) => {
+router.get('/accounts', requireAuth(['proctor']), async (req, res) => {
     try {
         const room = resolveRoom(req);
-        const accounts = await Account.find({ room_code: room })
+        const accounts = await Account.find({ room_code: room, role: 'student' })
             .select('-password_hash')
             .sort({ student_id: 1 })
             .lean();
@@ -129,7 +188,7 @@ router.get('/accounts', requireAuth(['admin']), async (req, res) => {
     }
 });
 
-router.post('/accounts', requireAuth(['admin']), async (req, res) => {
+router.post('/accounts', requireAuth(['proctor']), async (req, res) => {
     try {
         const room = resolveRoom(req);
         const studentId = String(req.body.student_id || '').trim().toUpperCase();
@@ -142,10 +201,26 @@ router.post('/accounts', requireAuth(['admin']), async (req, res) => {
             return res.status(400).json({ success: false, message: 'Vui lòng nhập SBD, mật khẩu và họ tên!' });
         }
 
+        // Một SBD không được trùng giữa 2 phòng CÙNG đang hoạt động (bản ghi ở phòng đã đóng thì bỏ qua).
+        const sameId = await Account.find({ student_id: studentId, role: 'student' }).select('room_code').lean();
+        const otherRooms = sameId.map((a) => a.room_code).filter((r) => r && r !== room);
+        if (otherRooms.length) {
+            const active = await Room.find({ room_code: { $in: otherRooms }, active: { $ne: false } })
+                .select('room_code venue_name room_number').lean();
+            if (active.length) {
+                const r = active[0];
+                return res.status(409).json({
+                    success: false,
+                    message: `SBD ${studentId} đã được dùng ở ${r.venue_name || r.room_code} · Phòng ${r.room_number || r.room_code}. Mỗi SBD chỉ thuộc 1 phòng đang hoạt động.`
+                });
+            }
+        }
+
         const created = await Account.findOneAndUpdate(
-            { room_code: room, student_id: studentId },
+            { room_code: room, student_id: studentId, role: 'student' },
             {
                 room_code: room,
+                role: 'student',
                 student_id: studentId,
                 password_hash: hashPassword(password),
                 student_name: studentName,
@@ -162,11 +237,11 @@ router.post('/accounts', requireAuth(['admin']), async (req, res) => {
     }
 });
 
-router.delete('/accounts/:student_id', requireAuth(['admin']), async (req, res) => {
+router.delete('/accounts/:student_id', requireAuth(['proctor']), async (req, res) => {
     try {
         const room = resolveRoom(req);
         const studentId = String(req.params.student_id || '').trim().toUpperCase();
-        await Account.deleteOne({ room_code: room, student_id: studentId });
+        await Account.deleteOne({ room_code: room, student_id: studentId, role: 'student' });
         res.json({ success: true, message: `Đã xóa tài khoản ${studentId}!` });
     } catch (err) {
         res.status(500).json({ success: false, message: err.message });
@@ -174,7 +249,7 @@ router.delete('/accounts/:student_id', requireAuth(['admin']), async (req, res) 
 });
 
 // Xuất file báo cáo Excel (.xlsx) nội bộ bằng ExcelJS
-router.get('/export-excel', requireAuth(['admin']), async (req, res) => {
+router.get('/export-excel', requireAuth(['proctor']), async (req, res) => {
     try {
         const room = resolveRoom(req);
         const [logs, students] = await Promise.all([
@@ -194,7 +269,7 @@ router.get('/export-excel', requireAuth(['admin']), async (req, res) => {
 });
 
 // Reset nhật ký vi phạm (Excel)
-router.post('/reset-excel', requireAuth(['admin']), async (req, res) => {
+router.post('/reset-excel', requireAuth(['proctor']), async (req, res) => {
     try {
         const room = resolveRoom(req);
         await Promise.all([
@@ -222,28 +297,56 @@ router.post('/reset-excel', requireAuth(['admin']), async (req, res) => {
 });
 
 // Reset toàn bộ dữ liệu phiên thi của phòng (giữ nguyên tài khoản & bộ đề)
-router.post('/reset-data', requireAuth(['admin']), async (req, res) => {
+router.post('/reset-data', requireAuth(['proctor']), async (req, res) => {
     try {
         const room = resolveRoom(req);
-        await Promise.all([
-            ViolationLog.deleteMany({ room_code: room }),
-            StudentSession.deleteMany({ room_code: room })
-        ]);
+        // Thí sinh đang thực sự trong phòng thi KHÔNG bị xóa khỏi danh sách.
+        const liveIds = getLiveStudentIds(room);
+        const sessions = await StudentSession.find({ room_code: room }).lean();
+        const kept = [];
+        const removed = [];
+        for (const session of sessions) {
+            if (liveIds.has(session.student_id)) {
+                kept.push(session.student_id);
+                await StudentSession.updateOne(
+                    { _id: session._id },
+                    {
+                        $set: {
+                            violation_count: 0,
+                            next_lock_threshold: env.AUTO_LOCK_THRESHOLD,
+                            is_locked: false,
+                            lock_reason: '',
+                            status: session.status === 'submitted' ? 'submitted' : 'active'
+                        }
+                    }
+                );
+            } else {
+                removed.push(session.student_id);
+                await StudentSession.deleteOne({ _id: session._id });
+            }
+        }
+        await ViolationLog.deleteMany({ room_code: room });
         deleteRoomSnapshots(room);
 
         const io = req.app.get('io');
         if (io) {
-            io.to(`room:${room}:admins`).emit('data_reset_success', { room_code: room });
+            io.to(`room:${room}:admins`).emit('data_reset_success', { room_code: room, kept });
+            io.to(`room:${room}:admins`).emit('update_students_list');
         }
 
-        res.json({ success: true, message: `Đã reset toàn bộ phiên thi phòng ${room}!` });
+        res.json({
+            success: true,
+            kept,
+            removed,
+            message: `Đã reset dữ liệu phòng ${room}! Giữ lại ${kept.length} thí sinh đang trong phòng thi.`
+        });
     } catch (err) {
         res.status(500).json({ success: false, message: err.message });
     }
 });
 
 // Phục vụ ảnh snapshot .jpg trên ổ đĩa có kiểm tra token Admin
-router.get('/snapshots/:filename', requireAuth(['admin']), (req, res) => {
+router.get('/snapshots/:filename', requireAuth(['proctor']), (req, res) => {
     const filePath = getSnapshotFilePath(req.params.filename);
     if (!filePath) {
         return res.status(404).json({ success: false, message: 'Không tìm thấy ảnh bằng chứng!' });

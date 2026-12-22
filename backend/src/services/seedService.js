@@ -62,37 +62,88 @@ const PRECREATED_ACCOUNTS_BY_ROOM = {
 
 async function seedInitialData() {
     const now = getVietnamTimeString();
-    const existingRoomCount = await Room.countDocuments();
-    if (existingRoomCount > 0) {
-        console.log(`📚 Đã tìm thấy ${existingRoomCount} phòng thi trong MongoDB.`);
-        return;
+
+    // 1) Tài khoản quản trị gốc (dùng cho /admin). Không seed phòng/đề nếu chưa có.
+    const adminUser = env.ADMIN_USER || 'admin';
+    const adminExists = await Account.findOne({ username: adminUser, role: 'admin' }).lean();
+    if (!adminExists) {
+        await Account.create({
+            room_code: env.ROOM_CODE,
+            role: 'admin',
+            username: adminUser,
+            student_id: `ADM${Date.now().toString(36).toUpperCase()}`,
+            student_name: 'Quản trị viên',
+            password_hash: hashPassword(env.ADMIN_PASS),
+            created_at: now
+        });
+        console.log(`🛡️  Đã tạo tài khoản quản trị ${adminUser}.`);
     }
 
-    const [accRooms, bankRooms] = await Promise.all([
-        Account.distinct('room_code'),
-        QuestionBank.distinct('room_code')
-    ]);
-    const roomsToSeed = new Set([
-        ...Object.keys(PRECREATED_ACCOUNTS_BY_ROOM),
-        env.ROOM_CODE,
-        ...accRooms,
-        ...bankRooms
-    ]);
+    // 2) Hai phòng mẫu: THPT Hải Lăng · Phòng 1 / Phòng 2 (do quản trị viên tạo).
+    //    Chỉ tạo khi CSDL chưa có phòng nào: phòng đã xóa thì tôn trọng (không tự sống lại).
+    const roomSpecs = [
+        { room_code: 'PHONG1', room_number: 1 },
+        { room_code: 'PHONG2', room_number: 2 }
+    ];
+    const anyRoom = await Room.countDocuments({});
+    if (anyRoom === 0) {
+        for (const spec of roomSpecs) {
+            await Room.updateOne(
+                { room_code: spec.room_code },
+                {
+                    $set: { venue_name: 'THPT Hải Lăng', room_number: spec.room_number, active: true },
+                    $setOnInsert: { room_code: spec.room_code, created_at: now }
+                },
+                { upsert: true }
+            );
+        }
+    } else {
+        // Điền tên trường cho phòng mẫu cũ còn thiếu (không đổi trạng thái active).
+        await Room.updateMany(
+            { room_code: { $in: roomSpecs.map((r) => r.room_code) }, $or: [{ venue_name: '' }, { venue_name: null }, { venue_name: { $exists: false } }] },
+            { $set: { venue_name: 'THPT Hải Lăng' } }
+        );
+        await Room.updateOne({ room_code: 'PHONG1', room_number: { $in: [0, null] } }, { $set: { room_number: 1 } });
+        await Room.updateOne({ room_code: 'PHONG2', room_number: { $in: [0, null] } }, { $set: { room_number: 2 } });
+    }
 
-    for (const roomCode of roomsToSeed) {
-        await Room.updateOne(
-            { room_code: roomCode },
-            { $setOnInsert: { room_code: roomCode, created_at: now } },
+    // 3) Giám thị cho từng phòng (do quản trị viên tạo): gv1 -> PHONG1, gv2 -> PHONG2.
+    const proctorPass = process.env.PROCTOR_PASS || 'proctor@2026';
+    const proctorSpecs = [
+        { username: 'gv1', room_code: 'PHONG1', name: 'Giám thị Phòng 1' },
+        { username: 'gv2', room_code: 'PHONG2', name: 'Giám thị Phòng 2' }
+    ];
+    for (const p of proctorSpecs) {
+        const roomDoc = await Room.findOne({ room_code: p.room_code }).lean();
+        if (!roomDoc || roomDoc.active === false) continue;
+        await Account.updateOne(
+            { username: p.username, role: 'proctor' },
+            {
+                $set: { room_code: p.room_code },
+                $setOnInsert: {
+                    role: 'proctor', username: p.username,
+                    student_id: `GV${p.room_code}${Date.now().toString(36).toUpperCase()}`,
+                    student_name: p.name,
+                    password_hash: hashPassword(proctorPass),
+                    created_at: now
+                }
+            },
             { upsert: true }
         );
+    }
 
-        const accounts = PRECREATED_ACCOUNTS_BY_ROOM[roomCode] || [];
-        for (const acc of accounts) {
+    // 4) Thí sinh mỗi phòng (giám thị phòng tạo): 10 em/phòng.
+    for (const spec of roomSpecs) {
+        const roomDoc = await Room.findOne({ room_code: spec.room_code }).lean();
+        if (!roomDoc || roomDoc.active === false) continue;
+        const list = PRECREATED_ACCOUNTS_BY_ROOM[spec.room_code] || [];
+        for (const acc of list) {
             await Account.updateOne(
-                { room_code: roomCode, student_id: acc.student_id },
+                { room_code: spec.room_code, student_id: acc.student_id, role: 'student' },
                 {
                     $setOnInsert: {
-                        room_code: roomCode,
+                        room_code: spec.room_code,
+                        role: 'student',
                         student_id: acc.student_id,
                         password_hash: hashPassword(acc.password),
                         student_name: acc.student_name,
@@ -104,21 +155,29 @@ async function seedInitialData() {
                 { upsert: true }
             );
         }
-
-        await QuestionBank.updateOne(
-            { room_code: roomCode },
-            {
-                $setOnInsert: {
-                    room_code: roomCode,
-                    questions: SAMPLE_QUESTIONS,
-                    updated_at: now
-                }
-            },
-            { upsert: true }
-        );
     }
 
-    console.log(`📚 Đã đồng bộ dữ liệu mẫu cho các phòng: ${Array.from(roomsToSeed).join(', ')}`);
+    // 5) Dọn tài khoản nhân sự trùng username giữa các vai trò (giữ bản mới nhất).
+    const staff = await Account.find({ role: { $in: ['admin', 'proctor'] } })
+        .select('username role createdAt created_at').lean();
+    const byName = new Map();
+    for (const acc of staff) {
+        const key = String(acc.username || '').trim().toLowerCase();
+        if (!key) continue;
+        const prev = byName.get(key);
+        const stamp = new Date(acc.createdAt || acc.created_at || 0).getTime() || 0;
+        const prevStamp = prev ? (new Date(prev.createdAt || prev.created_at || 0).getTime() || 0) : -1;
+        if (!prev || stamp >= prevStamp) byName.set(key, acc);
+    }
+    const keepIds = new Set([...byName.values()].map((a) => String(a._id)));
+    const dupIds = staff.filter((a) => !keepIds.has(String(a._id))).map((a) => a._id);
+    if (dupIds.length) {
+        await Account.deleteMany({ _id: { $in: dupIds } });
+        console.log(`🧹 Đã dọn ${dupIds.length} tài khoản trùng tên đăng nhập.`);
+    }
+
+    const roomCount = await Room.countDocuments({ active: { $ne: false } });
+    console.log(`📚 Hệ thống có ${roomCount} phòng đang hoạt động (mặc định mỗi phòng chạy song song trong 1 tiến trình).`);
 }
 
 module.exports = {

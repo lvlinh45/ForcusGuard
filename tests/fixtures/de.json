@@ -1,0 +1,41 @@
+{
+  "subject": "Vật lí",
+  "title": "Đề thử định dạng",
+  "questions": [
+    {
+      "type": "single_choice",
+      "stem": "Đơn vị của lực là gì?",
+      "options": [
+        "Newton",
+        "Jun",
+        "Oát",
+        "Vôn"
+      ],
+      "correct_answer": 0
+    },
+    {
+      "type": "true_false",
+      "stem": "Xét các phát biểu về sóng",
+      "statements": [
+        {
+          "text": "Sóng cơ cần môi trường",
+          "correct": true
+        },
+        {
+          "text": "Sóng điện từ cần môi trường",
+          "correct": false
+        }
+      ]
+    },
+    {
+      "type": "short_answer",
+      "stem": "Viết công thức tính vận tốc",
+      "correct_answer": "v = s/t"
+    },
+    {
+      "type": "essay",
+      "stem": "Hãy phân tích dao động điều hòa",
+      "points": 2
+    }
+  ]
+}

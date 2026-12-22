@@ -8,11 +8,13 @@ const { connectDatabase } = require('./config/db');
 const { ensureUploadDir } = require('./utils/snapshotStorage');
 const { seedInitialData } = require('./services/seedService');
 const { registerSocketHandlers } = require('./socket/socketHandler');
+const { startDeadlineWatcher } = require('./services/examGradingService');
 
 const roomRoutes = require('./routes/roomRoutes');
 const authRoutes = require('./routes/authRoutes');
 const examRoutes = require('./routes/examRoutes');
 const adminRoutes = require('./routes/adminRoutes');
+const aiRoutes = require('./routes/aiRoutes');
 
 async function bootstrap() {
     ensureUploadDir();
@@ -33,8 +35,10 @@ async function bootstrap() {
     app.use('/api', authRoutes);
     app.use('/api', examRoutes);
     app.use('/api', adminRoutes);
+    app.use('/api', aiRoutes);
 
     registerSocketHandlers(io);
+    startDeadlineWatcher(io);
 
     server.listen(env.PORT, '0.0.0.0', () => {
         console.log(`🚀 [${env.ROOM_CODE}] FocusGuard Backend chạy tại cổng ${env.PORT}`);

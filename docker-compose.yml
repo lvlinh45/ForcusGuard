@@ -3,7 +3,7 @@ services:
     build:
       context: ./backend
       dockerfile: Dockerfile
-    container_name: focusguard-backend
+    container_name: focusguard-da-phong-backend
     restart: unless-stopped
     env_file:
       - .env
@@ -11,10 +11,12 @@ services:
       - NODE_ENV=production
       - PORT=5000
       - UPLOAD_DIR=/app/uploads/snapshots
-    expose:
-      - "5000"
+    ports:
+      - "${BACKEND_PORT:-5000}:5000"
     volumes:
       - ./backend/uploads/snapshots:/app/uploads/snapshots
+      # Ảnh/hình vẽ tách ra từ đề thi (docx/pdf)
+      - ./backend/uploads/exam-media:/app/uploads/exam-media
     healthcheck:
       test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:5000/api/health').then(r => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))"]
       interval: 10s
@@ -26,10 +28,15 @@ services:
     build:
       context: ./frontend
       dockerfile: Dockerfile
-    container_name: focusguard-frontend
+    container_name: focusguard-da-phong-frontend
     restart: unless-stopped
     depends_on:
       backend:
-        condition: service_healthy
+        # Frontend chỉ là file tĩnh + reverse proxy: không cần backend Healthy mới được start.
+        # Để service_started tránh việc mất kết nối Atlas làm cả web không mở được.
+        condition: service_started
     ports:
-      - "${APP_PORT:-9876}:80"
+      - "${FRONTEND_PORT:-3001}:80"
+      - "${HTTPS_PORT:-3443}:443"
+    volumes:
+      - ./frontend/certs:/etc/nginx/certs:ro

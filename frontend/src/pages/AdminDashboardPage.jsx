@@ -1,10 +1,11 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
   AlertTriangle,
   ArrowLeft,
   BookOpen,
   Building2,
+  Plus,
   ClipboardList,
   Download,
   Eye,
@@ -16,6 +17,7 @@ import {
   RotateCcw,
   Search,
   Shield,
+  ShieldOff,
   Trash2,
   Unlock,
   UserCog,
@@ -23,9 +25,7 @@ import {
   Users,
 } from 'lucide-react';
 import { QuestionBankManager } from '@/components/admin/QuestionBankManager';
-import { RoomManager } from '@/components/admin/RoomManager';
 import { ConfirmDialog } from '@/components/shared/ConfirmDialog';
-import { FocusGuardLogo, FocusGuardMark } from '@/components/shared/FocusGuardLogo';
 import { RoomPill } from '@/components/shared/RoomPill';
 import { StatusBadge } from '@/components/shared/StatusBadge';
 import { ViolationTable } from '@/components/shared/ViolationTable';
@@ -69,9 +69,47 @@ function StatCard({ title, value, icon: Icon, tone = 'text-indigo-600 bg-indigo-
   );
 }
 
+// Quyền theo vai trò — quản trị viên giữ cấu hình; giám thị chỉ giám sát/giải phóng.
+const ROLE_NAV = {
+  // Quản trị viên: chỉ quản lý phòng thi/địa điểm và tài khoản giám thị.
+  admin: ['rooms'],
+  // Giám thị: nghiệp vụ của phòng được gán (không thấy chức năng quản trị).
+  proctor: ['logs', 'students', 'questions', 'accounts'],
+};
+const ALL_NAV = ['rooms', 'logs', 'students', 'questions', 'accounts'];
+
+function readRole() {
+  try {
+    const token = getAuthToken('admin');
+    if (!token) return '';
+    const payload = JSON.parse(atob(token.split('.')[1] || ''));
+    return payload.role === 'proctor' ? 'proctor' : payload.role === 'admin' ? 'admin' : '';
+  } catch {
+    return '';
+  }
+}
+
+function readRoom() {
+  try {
+    const token = getAuthToken('admin');
+    if (!token) return '';
+    return JSON.parse(atob(token.split('.')[1] || '')).room_code || '';
+  } catch { return ''; }
+}
+
+function allowedNav(role, nav) {
+  const list = ROLE_NAV[role] || ROLE_NAV.admin;
+  return list.includes(nav) ? nav : list[0];
+}
+
 export default function AdminDashboardPage() {
-  const [roomInfo, setRoomInfo] = useState({ room_code: 'PHONG1', available_rooms: ['PHONG1', 'PHONG2'] });
-  const [selectedRoom, setSelectedRoom] = useState('PHONG1');
+  const [roomInfo, setRoomInfo] = useState({ room_code: 'PHONG1', available_rooms: ['PHONG1'] });
+  const [selectedRoom, setSelectedRoom] = useState(() => readRoom() || 'PHONG1');
+  const [schedule, setSchedule] = useState(null);
+  const [scheduleDraft, setScheduleDraft] = useState({ start_at: '', duration_minutes: 30 });
+  // Đồng hồ hiển thị theo giờ máy chủ (Việt Nam), không phụ thuộc đồng hồ máy admin.
+  const clockSkewRef = useRef(0);
+  const [, setClockTick] = useState(0);
 
   const [isAuthenticated, setIsAuthenticated] = useState(Boolean(getAuthToken('admin')));
   const [adminUser, setAdminUser] = useState(sessionStorage.getItem('focusguard_admin_user') || 'admin');
@@ -80,11 +118,28 @@ export default function AdminDashboardPage() {
   const [showPass, setShowPass] = useState(false);
   const [loginError, setLoginError] = useState('');
 
-  const [activeNav, setActiveNav] = useState('logs'); // logs | students | questions | accounts | rooms
+  const [role, setRole] = useState(readRole);
+  const [roomLabel, setRoomLabel] = useState(sessionStorage.getItem('focusguard_room_label') || '');
+
+  // Giữ nguyên tab đang xem khi tải lại trang — nhưng chỉ những tab được phép của vai trò hiện tại.
+  const [activeNav, setActiveNavState] = useState(() => {
+    const saved = localStorage.getItem('focusguard_admin_nav');
+    const nav = ALL_NAV.includes(saved) ? saved : 'logs';
+    return allowedNav(readRole(), nav);
+  });
+  const setActiveNav = (nav) => {
+    const next = allowedNav(role, nav);
+    setActiveNavState(next);
+    try {
+      localStorage.setItem('focusguard_admin_nav', next);
+    } catch {
+      // bỏ qua
+    }
+  };
   const [logs, setLogs] = useState([]);
   const [students, setStudents] = useState([]);
   const [accounts, setAccounts] = useState([]);
-  const [questions, setQuestions] = useState([]);
+  const [questionCount, setQuestionCount] = useState(0);
   const [searchQuery, setSearchQuery] = useState('');
   const [newestLogId, setNewestLogId] = useState(null);
   const [feedbackMsg, setFeedbackMsg] = useState('');
@@ -98,10 +153,104 @@ export default function AdminDashboardPage() {
     student_school: 'THPT Hải Lăng',
   });
 
+  // Tài khoản quản trị viên / giám thị + địa điểm thi (chỉ quản trị viên)
+  const [staffAccounts, setStaffAccounts] = useState([]);
+  const [newStaff, setNewStaff] = useState({ username: '', password: '', display_name: '', role: 'proctor', room_code: '' });
+  const [venueName, setVenueName] = useState('THPT Hải Lăng');
+  const [newRoomNumber, setNewRoomNumber] = useState('');
+  const [rooms, setRooms] = useState([]);
+
+  const loadStaffAccounts = useCallback(async () => {
+    if (role !== 'admin' || !getAuthToken('admin')) return;
+    try {
+      const [res, roomRes] = await Promise.all([
+        apiRequest('/api/admin/accounts', { role: 'admin' }),
+        apiRequest('/api/rooms', { role: 'admin' }),
+      ]);
+      setStaffAccounts(res.accounts || []);
+      setRooms(roomRes.rooms || []);
+      if (!newStaff.room_code && roomRes.rooms?.length) {
+        setNewStaff((prev) => ({ ...prev, room_code: roomRes.rooms[0].room_code }));
+      }
+    } catch { /* ignore */ }
+  }, [role]);
+
+  const handleCreateRoom = async () => {
+    const number = Number(newRoomNumber);
+    if (!venueName.trim()) return showErrorDialog('Thiếu địa điểm', 'Nhập tên trường / địa điểm thi.');
+    if (!number) return showErrorDialog('Thiếu số phòng', 'Nhập số phòng cần tạo (VD: 3).');
+    try {
+      // Máy chủ tự đặt mã phòng duy nhất: cùng số phòng ở địa điểm khác vẫn tạo được.
+      const res = await apiRequest('/api/rooms', {
+        method: 'POST', role: 'admin',
+        body: { venue_name: venueName.trim(), room_number: number },
+      });
+      const roomCode = res.room_code;
+      setFeedbackMsg(res.message || `Đã tạo ${roomCode}`);
+      setNewRoomNumber('');
+      setSelectedRoom(roomCode);
+      loadStaffAccounts();
+      loadRoomInfo();
+    } catch (err) { showErrorDialog('Lỗi tạo phòng', err.message); }
+  };
+
+  const handleDeleteRoom = (roomCode) => {
+    setDialog({
+      mode: 'confirm', variant: 'destructive',
+      title: `Xóa phòng ${roomCode}?`,
+      description: 'Phòng ngừng hoạt động ngay: giám thị và thí sinh của phòng bị đăng xuất, không đăng nhập lại được. Dữ liệu giữ lại để đối soát.',
+      confirmText: 'Xóa phòng',
+      onConfirm: async () => {
+        try {
+          const res = await apiRequest(`/api/rooms/${encodeURIComponent(roomCode)}`, { method: 'DELETE', role: 'admin' });
+          setFeedbackMsg(res.message || `Đã xóa ${roomCode}`);
+          if (selectedRoom === roomCode) setSelectedRoom(res.available_rooms?.[0] || '');
+          loadStaffAccounts();
+          loadRoomInfo();
+        } catch (err) { showErrorDialog('Lỗi xóa phòng', err.message); }
+      },
+    });
+  };
+
+  const handleCreateStaff = async (e) => {
+    e.preventDefault();
+    try {
+      const res = await apiRequest('/api/admin/accounts', {
+        method: 'POST', role: 'admin',
+        body: { ...newStaff, room_code: newStaff.role === 'proctor' ? newStaff.room_code : undefined },
+      });
+      setFeedbackMsg(res.message || 'Đã tạo tài khoản.');
+      setNewStaff({ username: '', password: '', display_name: '', role: 'proctor', room_code: rooms[0]?.room_code || '' });
+      loadStaffAccounts();
+    } catch (err) { showErrorDialog('Lỗi tạo tài khoản', err.message); }
+  };
+
+  const handleDeleteStaff = (username) => {
+    setDialog({
+      mode: 'confirm', variant: 'destructive',
+      title: `Xóa tài khoản ${username}?`,
+      description: 'Tài khoản này sẽ không thể đăng nhập nữa.',
+      confirmText: 'Xóa tài khoản',
+      onConfirm: async () => {
+        try {
+          await apiRequest(`/api/admin/accounts/${encodeURIComponent(username)}`, { method: 'DELETE', role: 'admin' });
+          loadStaffAccounts();
+        } catch (err) { showErrorDialog('Lỗi xóa tài khoản', err.message); }
+      },
+    });
+  };
+
+  useEffect(() => {
+    if (isAuthenticated && role === 'admin') loadStaffAccounts();
+  }, [isAuthenticated, role, loadStaffAccounts]);
+
   const loadRoomInfo = useCallback(async () => {
     try {
       const info = await apiRequest('/api/room-info');
       setRoomInfo(info);
+      setVenueName(info.venue_name || '');
+      // Giám thị bị khóa vào phòng trong token; admin xem danh sách phòng.
+      if (role !== 'proctor' && (info.default_room || info.room_code)) setSelectedRoom(info.default_room || info.room_code);
     } catch {
       // ignore
     }
@@ -111,28 +260,103 @@ export default function AdminDashboardPage() {
     loadRoomInfo();
   }, [loadRoomInfo]);
 
+  const loadSchedule = useCallback(async () => {
+    try {
+      const data = await apiRequest('/api/exam/schedule', { role: 'admin' });
+      if (Number.isFinite(Number(data.server_now))) clockSkewRef.current = Number(data.server_now) - Date.now();
+      setSchedule(data);
+      if (data.start_at) setScheduleDraft({ start_at: data.start_at, duration_minutes: data.duration_minutes });
+      else setScheduleDraft((prev) => ({ ...prev, duration_minutes: data.duration_minutes }));
+    } catch {
+      // ignore
+    }
+  }, []);
+
+  useEffect(() => {
+    if (isAuthenticated && role === 'proctor') loadSchedule();
+  }, [isAuthenticated, role, loadSchedule]);
+
+  useEffect(() => {
+    if (!isAuthenticated || role !== 'proctor') return undefined;
+    const id = setInterval(() => setClockTick((n) => n + 1), 1000);
+    return () => clearInterval(id);
+  }, [isAuthenticated, role]);
+
+  const handleSaveSchedule = async () => {
+    try {
+      await apiRequest('/api/exam/schedule', {
+        method: 'POST',
+        role: 'admin',
+        body: { start_at: scheduleDraft.start_at, duration_minutes: Number(scheduleDraft.duration_minutes) || 0 },
+      });
+      setFeedbackMsg('Đã lưu thời gian bắt đầu và thời gian làm bài.');
+      await loadSchedule();
+    } catch (err) {
+      setFeedbackMsg(err.message || 'Không lưu được lịch thi.');
+    }
+  };
+
   const loadAllData = useCallback(
     async (room = selectedRoom) => {
       if (!getAuthToken('admin')) return;
+      if (role === 'admin') { loadStaffAccounts(); return; }
       try {
+        // Giám thị không có quyền đọc tài khoản/bộ đề: chỉ gọi những API đúng vai trò.
+        const canManage = role === 'proctor'; // giám thị quản lý đề và tài khoản thí sinh của phòng
         const [logsRes, studentsRes, accountsRes, questionsRes] = await Promise.all([
           apiRequest(`/api/logs?room=${encodeURIComponent(room)}`, { role: 'admin' }),
           apiRequest(`/api/students?room=${encodeURIComponent(room)}`, { role: 'admin' }),
-          apiRequest(`/api/accounts?room=${encodeURIComponent(room)}`, { role: 'admin' }),
-          apiRequest(`/api/questions?room=${encodeURIComponent(room)}`, { role: 'admin' }),
+          canManage ? apiRequest(`/api/accounts?room=${encodeURIComponent(room)}`, { role: 'admin' }).catch(() => null) : Promise.resolve(null),
+          canManage ? apiRequest(`/api/questions?room=${encodeURIComponent(room)}`, { role: 'admin' }).catch(() => null) : Promise.resolve(null),
         ]);
         setLogs(Array.isArray(logsRes) ? logsRes : []);
         setStudents(Array.isArray(studentsRes) ? studentsRes : []);
-        setAccounts(accountsRes.accounts || []);
-        setQuestions(questionsRes.questions || []);
+        setAccounts(accountsRes?.accounts || []);
+        setQuestionCount(Number(questionsRes?.count || 0));
       } catch (err) {
-        if (err.status === 401 || err.status === 403) {
+        if (err.status === 401) {
           clearAuthToken('admin');
           setIsAuthenticated(false);
+        } else if (err.status === 403) {
+          setFeedbackMsg('Tài khoản không có quyền cho thao tác này.');
         }
       }
     },
-    [selectedRoom]
+    [selectedRoom, role]
+  );
+
+
+  // Đồng bộ ngay danh sách thí sinh + nhật ký vi phạm (dùng cho nút Tải lại và bộ hẹn giờ)
+  const syncStudentsAndLogs = useCallback(
+    async ({ silent = true } = {}) => {
+      if (!getAuthToken('admin') || role === 'admin') return null;
+      const started = performance.now();
+      try {
+        const [studentsRes, logsRes] = await Promise.all([
+          apiRequest(`/api/students?room=${encodeURIComponent(selectedRoom)}`, { role: 'admin' }),
+          apiRequest(`/api/logs?room=${encodeURIComponent(selectedRoom)}`, { role: 'admin' }),
+        ]);
+        const nextStudents = Array.isArray(studentsRes) ? studentsRes : [];
+        const nextLogs = Array.isArray(logsRes) ? logsRes : [];
+        setStudents(nextStudents);
+        setLogs(nextLogs);
+        if (!silent) {
+          setFeedbackMsg(
+            `Đã đồng bộ: ${nextStudents.length} thí sinh đã vào phòng, ${nextLogs.length} vi phạm · ${Math.round(performance.now() - started)} ms`
+          );
+        }
+        return { students: nextStudents.length, logs: nextLogs.length, ms: Math.round(performance.now() - started) };
+      } catch (err) {
+        if (err.status === 401) {
+          clearAuthToken('admin');
+          setIsAuthenticated(false);
+        } else if (!silent) {
+          setFeedbackMsg(err.message || 'Không đồng bộ được dữ liệu.');
+        }
+        return null;
+      }
+    },
+    [selectedRoom, role]
   );
 
   useEffect(() => {
@@ -144,6 +368,7 @@ export default function AdminDashboardPage() {
 
     socket.on('connect', () => {
       socket.emit('join_session', { role: 'admin', room_code: selectedRoom });
+      syncStudentsAndLogs({ silent: true });
     });
 
     socket.on('new_violation_alert', (log) => {
@@ -151,20 +376,45 @@ export default function AdminDashboardPage() {
       setNewestLogId(log._id || 'LATEST');
     });
 
-    socket.on('update_students_list', () => {
-      apiRequest(`/api/students?room=${encodeURIComponent(selectedRoom)}`, { role: 'admin' })
-        .then((data) => setStudents(Array.isArray(data) ? data : []))
-        .catch(() => {});
+    // Đồng bộ tức thì trạng thái thí sinh (camera/AI/mất kết nối) do server đẩy xuống
+    socket.on('student_status', (info = {}) => {
+      setStudents((prev) => {
+        const idx = prev.findIndex((x) => x.student_id === info.student_id);
+        if (idx < 0) return prev;
+        const next = [...prev];
+        next[idx] = { ...next[idx], ...info };
+        return next;
+      });
     });
+
+    // Học sinh vào / rời phòng / nộp bài -> server phát sự kiện, admin cập nhật ngay
+    socket.on('update_students_list', () => syncStudentsAndLogs({ silent: true }));
+    // Lưới an toàn: tự đồng bộ lại thí sinh + vi phạm mỗi 5 giây phòng khi socket bị ngắt
+    const syncTimer = setInterval(() => syncStudentsAndLogs({ silent: true }), 5000);
 
     socket.on('excel_reset_success', () => setLogs([]));
     socket.on('data_reset_success', () => {
       setLogs([]);
-      setStudents([]);
+      // Không xóa danh sách: thí sinh đang trong phòng thi vẫn phải hiện lại
+      syncStudentsAndLogs({ silent: true });
     });
 
-    return () => socket.disconnect();
-  }, [isAuthenticated, selectedRoom, loadAllData]);
+    // Admin xóa phòng -> phòng dừng ngay, phiên hiện tại quay về đăng nhập.
+    socket.on('room_closed', (payload = {}) => {
+      setFeedbackMsg(`Phòng ${payload.room_code || ''} đã ngừng hoạt động.`);
+      clearAuthToken('admin');
+      setIsAuthenticated(false);
+    });
+
+    return () => {
+      clearInterval(syncTimer);
+      socket.off('update_students_list');
+      socket.off('student_status');
+      socket.off('room_closed');
+      socket.off('new_violation_alert');
+      socket.disconnect();
+    };
+  }, [isAuthenticated, selectedRoom, loadAllData, syncStudentsAndLogs]);
 
   const handleAdminLogin = async (e) => {
     e.preventDefault();
@@ -172,11 +422,17 @@ export default function AdminDashboardPage() {
     try {
       const data = await apiRequest('/api/admin/login', {
         method: 'POST',
-        body: { username, password, room_code: selectedRoom },
+        body: { username, password },
       });
       setAuthToken('admin', data.token);
       sessionStorage.setItem('focusguard_admin_user', data.username);
       setAdminUser(data.username);
+      setRoomLabel(data.room_label || '');
+      sessionStorage.setItem('focusguard_room_label', data.room_label || '');
+      if (data.room_code) setSelectedRoom(data.room_code);
+      const nextRole = data.role === 'proctor' ? 'proctor' : 'admin';
+      setRole(nextRole);
+      setActiveNavState(allowedNav(nextRole, activeNav));
       setIsAuthenticated(true);
       setPassword('');
     } catch (err) {
@@ -187,6 +443,8 @@ export default function AdminDashboardPage() {
   const handleLogout = () => {
     clearAuthToken('admin');
     sessionStorage.removeItem('focusguard_admin_user');
+    sessionStorage.removeItem('focusguard_room_label');
+    setRoomLabel('');
     setIsAuthenticated(false);
     setLogs([]);
     setStudents([]);
@@ -194,6 +452,44 @@ export default function AdminDashboardPage() {
 
   const showErrorDialog = (title, description) => {
     setDialog({ mode: 'alert', variant: 'destructive', title, description });
+  };
+
+  const handleDownloadConfirmation = async (student) => {
+    if (!(student.has_submitted || student.exam_result?.submitted_at)) {
+      setFeedbackMsg(`${student.student_id} chưa nộp bài nên chưa có phiếu xác nhận.`);
+      return;
+    }
+    try {
+      await downloadAuthenticatedFile(
+        `/api/exam/export-confirmation-pdf/${encodeURIComponent(student.student_id)}?room=${encodeURIComponent(selectedRoom)}`,
+        `Phieu_Xac_Nhan_${student.student_id}.pdf`,
+        'admin'
+      );
+    } catch (err) {
+      setFeedbackMsg(err.message || 'Không tải được phiếu xác nhận.');
+    }
+  };
+
+  const handleReleaseSession = (student) => {
+    setDialog({
+      mode: 'confirm',
+      variant: 'destructive',
+      title: `Giải phóng phiên thi của ${student.student_id}?`,
+      description: 'Phiên đang giữ tài khoản sẽ bị xóa để thí sinh có thể đăng nhập lại trên máy khác. Bài làm đã lưu trên máy thí sinh vẫn giữ nguyên.',
+      confirmText: 'Giải phóng phiên',
+      onConfirm: async () => {
+        try {
+          await apiRequest(`/api/students/${encodeURIComponent(student.student_id)}/lock`, {
+            method: 'POST',
+            role: 'admin',
+            body: { room_code: selectedRoom, release: true },
+          });
+          loadAllData(selectedRoom);
+        } catch (err) {
+          showErrorDialog('Lỗi giải phóng phiên', err.message);
+        }
+      },
+    });
   };
 
   const handleToggleLock = (student) => {
@@ -349,34 +645,20 @@ export default function AdminDashboardPage() {
       <div className="min-h-screen bg-gradient-to-br from-slate-900 via-slate-800 to-indigo-950 flex items-center justify-center px-4 py-10">
         <div className="w-full max-w-md space-y-4">
           <div className="text-center text-white space-y-2">
-            <FocusGuardMark className="mx-auto h-14 w-14 drop-shadow-lg" />
-            <h1 className="text-2xl font-extrabold tracking-tight">FocusGuard Admin</h1>
-            <p className="text-sm text-slate-300">Bảng điều khiển Giám thị & Quản lý Ngân hàng đề</p>
+            <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-indigo-600 shadow-lg shadow-indigo-500/30">
+              <Shield className="h-7 w-7" />
+            </div>
+            <h1 className="text-2xl font-extrabold tracking-tight">FocusGuard</h1>
+            <p className="text-sm text-slate-300">Đăng nhập dành cho Quản trị viên và Giám thị</p>
           </div>
 
           <Card className="border-slate-700/60 bg-white shadow-2xl">
             <CardHeader className="pb-4">
-              <CardTitle className="text-lg">Đăng Nhập Quản Trị</CardTitle>
-              <CardDescription>Xác thực quyền Giám thị để truy cập dữ liệu phòng thi.</CardDescription>
+              <CardTitle className="text-lg">Đăng Nhập Hệ Thống</CardTitle>
+              <CardDescription>Điền tên đăng nhập và mật khẩu. Vai trò và phòng sẽ tự hiện theo tài khoản.</CardDescription>
             </CardHeader>
             <CardContent>
               <form onSubmit={handleAdminLogin} className="space-y-4">
-                <div className="space-y-1.5">
-                  <Label>Phòng giám sát mặc định</Label>
-                  <Select value={selectedRoom} onValueChange={setSelectedRoom}>
-                    <SelectTrigger>
-                      <SelectValue />
-                    </SelectTrigger>
-                    <SelectContent>
-                      {(roomInfo.available_rooms || ['PHONG1', 'PHONG2']).map((r) => (
-                        <SelectItem key={r} value={r}>
-                          {r}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                </div>
-
                 <div className="space-y-1.5">
                   <Label htmlFor="admin-user">Tên đăng nhập</Label>
                   <Input id="admin-user" value={username} onChange={(e) => setUsername(e.target.value)} />
@@ -414,11 +696,6 @@ export default function AdminDashboardPage() {
                   Đăng Nhập Vào Hệ Thống
                 </Button>
 
-                <div className="flex items-center justify-end pt-2 text-xs text-slate-500">
-                  <Link to="/" className="inline-flex items-center gap-1 font-semibold text-indigo-600 hover:underline">
-                    <ArrowLeft className="h-3.5 w-3.5" /> Về Phòng Thi
-                  </Link>
-                </div>
               </form>
             </CardContent>
           </Card>
@@ -428,37 +705,39 @@ export default function AdminDashboardPage() {
   }
 
   const navItems = [
-    { id: 'logs', label: 'Nhật ký vi phạm', count: logs.length, icon: ClipboardList },
-    { id: 'students', label: 'Thí sinh phòng thi', count: students.length, icon: Users },
-    { id: 'questions', label: 'Bộ đề & Import', count: questions.length, icon: FileQuestion },
-    { id: 'accounts', label: 'Tài khoản thí sinh', count: accounts.length, icon: UserCog },
-    { id: 'rooms', label: 'Quản lý phòng thi', count: (roomInfo.available_rooms || []).length, icon: Building2 },
-  ];
+    { id: 'rooms', label: 'Phòng thi & Giám thị', count: rooms.length, icon: Building2, roles: ['admin'] },
+    { id: 'logs', label: 'Nhật ký vi phạm', count: logs.length, icon: ClipboardList, roles: ['proctor'] },
+    { id: 'students', label: 'Thí sinh phòng thi', count: students.length, icon: Users, roles: ['proctor'] },
+    { id: 'questions', label: 'Bộ đề & Import', count: questionCount, icon: FileQuestion, roles: ['proctor'] },
+    { id: 'accounts', label: 'Tài khoản thí sinh', count: accounts.length, icon: UserCog, roles: ['proctor'] },
+  ].filter((item) => item.roles.includes(role));
 
   return (
     <div className="min-h-screen w-full bg-slate-100/70">
       <div className="flex min-h-screen w-full flex-col lg:flex-row">
         {/* Left Sidebar */}
         <aside className="w-full shrink-0 border-b bg-slate-900 p-5 text-white lg:sticky lg:top-0 lg:h-screen lg:w-72 lg:overflow-y-auto lg:border-b-0 lg:border-r">
-          <div className="pb-6 border-b border-slate-800">
-            <FocusGuardLogo theme="dark" size="sm" subtitle={`Giám thị: ${adminUser}`} />
+          <div className="flex items-center gap-3 pb-6 border-b border-slate-800">
+            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-indigo-600 text-white shadow-md">
+              <Shield className="h-5 w-5" />
+            </div>
+            <div>
+              <h1 className="text-base font-extrabold tracking-tight">FocusGuard Admin</h1>
+              <p className="text-xs text-slate-400">{role === 'proctor' ? 'Giám thị' : 'Quản trị viên'}: {adminUser}</p>
+            </div>
           </div>
 
-          {/* Clean Room Switcher */}
+          {/* Nhãn phòng: giám thị = trường + phòng giám sát, quản trị = Quản trị viên */}
           <div className="mt-5 space-y-2">
-            <p className="text-[11px] font-bold uppercase tracking-wider text-slate-400">Phòng thi đang quản lý</p>
-            <Select value={selectedRoom} onValueChange={setSelectedRoom}>
-              <SelectTrigger className="w-full border-slate-700 bg-slate-800 text-white">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                {(roomInfo.available_rooms || ['PHONG1', 'PHONG2']).map((r) => (
-                  <SelectItem key={r} value={r}>
-                    {r}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
+            <p className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
+              {role === 'proctor' ? 'Phòng giám sát' : 'Vai trò'}
+            </p>
+            <div className="flex h-10 items-center rounded-lg border border-slate-700 bg-slate-800 px-3 text-sm font-bold text-indigo-300">
+              {role === 'proctor' ? (roomLabel || roomInfo.room_code || selectedRoom) : 'Quản trị viên'}
+            </div>
+            <p className="text-[11px] text-slate-500">
+              {role === 'proctor' ? 'Tự động vào đúng phòng theo tài khoản.' : 'Quản lý địa điểm, phòng thi và tài khoản.'}
+            </p>
           </div>
 
           {/* Sidebar Navigation */}
@@ -493,12 +772,9 @@ export default function AdminDashboardPage() {
           </nav>
 
           <div className="mt-8 space-y-2 border-t border-slate-800 pt-5">
-            <Button variant="outline" size="sm" className="w-full border-slate-700 bg-slate-800 text-slate-200 hover:bg-slate-700" asChild>
-              <Link to="/">Mở Cổng Thí Sinh</Link>
-            </Button>
             <Button variant="destructive" size="sm" className="w-full" onClick={handleLogout}>
               <LogOut className="h-4 w-4" />
-              Đăng xuất Admin
+              Đăng xuất
             </Button>
           </div>
         </aside>
@@ -511,12 +787,13 @@ export default function AdminDashboardPage() {
               <h2 className="text-lg font-extrabold text-slate-900">
                 {navItems.find((n) => n.id === activeNav)?.label}
               </h2>
-              <RoomPill roomCode={selectedRoom} />
+              <RoomPill roomCode={selectedRoom} label={role === 'proctor' ? roomLabel : (rooms.find((r) => r.room_code === selectedRoom) ? `${rooms.find((r) => r.room_code === selectedRoom).venue_name || 'THPT Hải Lăng'} · Phòng ${rooms.find((r) => r.room_code === selectedRoom).room_number || selectedRoom}` : selectedRoom)} />
               <Badge variant="outline" className="border-emerald-200 bg-emerald-50 text-emerald-700">
                 Realtime Active
               </Badge>
             </div>
 
+            {role === 'proctor' && (
             <div className="flex flex-wrap items-center gap-2">
               <Button variant="success" size="sm" onClick={handleExportExcel}>
                 <Download className="h-4 w-4" />
@@ -525,7 +802,7 @@ export default function AdminDashboardPage() {
               <Button variant="warning" size="sm" onClick={handleResetExcel}>
                 Xóa Nhật Ký
               </Button>
-              <Button variant="outline" size="sm" onClick={() => loadAllData(selectedRoom)}>
+              <Button variant="outline" size="sm" onClick={() => syncStudentsAndLogs({ silent: false })}>
                 <RefreshCw className="h-4 w-4" />
                 Tải lại
               </Button>
@@ -534,7 +811,58 @@ export default function AdminDashboardPage() {
                 Reset Phiên
               </Button>
             </div>
+            )}
           </div>
+
+          {role === 'proctor' && (
+          <Card className="border-indigo-200/70 bg-gradient-to-r from-indigo-50/70 to-white">
+            <CardHeader className="pb-3">
+              <CardTitle className="text-base">Lịch Thi Phòng {selectedRoom}</CardTitle>
+              <CardDescription>
+                Giờ máy chủ (Việt Nam): <b className="tabular-nums">{new Intl.DateTimeFormat('vi-VN', { timeZone: 'Asia/Ho_Chi_Minh', dateStyle: 'short', timeStyle: 'medium' }).format(new Date(Date.now() + clockSkewRef.current))}</b> · Trạng thái:{' '}
+                <b className={schedule?.is_open ? 'text-emerald-700' : 'text-amber-700'}>
+                  {schedule?.is_open ? 'Đã phát đề' : 'Chưa tới giờ thi'}
+                </b>
+                {schedule?.start_at ? ` · Bắt đầu ${schedule.start_at}` : ' · Chưa đặt lịch (mở ngay)'}
+              </CardDescription>
+            </CardHeader>
+            (
+              <CardContent className="flex flex-wrap items-end gap-4">
+              <div className="space-y-1.5">
+                <Label htmlFor="exam-start">Thời điểm phát đề</Label>
+                <Input
+                  id="exam-start"
+                  type="datetime-local"
+                  value={scheduleDraft.start_at.replace(' ', 'T').slice(0, 16)}
+                  onChange={(e) => setScheduleDraft((prev) => ({ ...prev, start_at: e.target.value }))}
+                  className="w-56"
+                />
+              </div>
+              <div className="space-y-1.5">
+                <Label htmlFor="exam-duration">Thời gian làm bài (phút)</Label>
+                <Input
+                  id="exam-duration"
+                  type="number"
+                  min={0}
+                  max={600}
+                  value={scheduleDraft.duration_minutes}
+                  onChange={(e) => setScheduleDraft((prev) => ({ ...prev, duration_minutes: Number(e.target.value) || 0 }))}
+                  className="w-36"
+                />
+              </div>
+              <Button type="button" size="sm" onClick={handleSaveSchedule}>Lưu lịch thi</Button>
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={() => setScheduleDraft({ start_at: '', duration_minutes: 30 })}
+              >
+                Mở ngay (xóa lịch)
+              </Button>
+              </CardContent>
+            )
+          </Card>
+          )}
 
           {feedbackMsg && (
             <Alert variant="success" className="justify-between">
@@ -612,6 +940,7 @@ export default function AdminDashboardPage() {
                       <TableHead>Lớp / Trường</TableHead>
                       <TableHead>Giờ Vào Thi</TableHead>
                       <TableHead>Vi Phạm</TableHead>
+                      <TableHead>Camera / AI</TableHead>
                       <TableHead>Trạng Thái</TableHead>
                       <TableHead>Điểm</TableHead>
                       <TableHead>Thao Tác</TableHead>
@@ -620,7 +949,7 @@ export default function AdminDashboardPage() {
                   <TableBody>
                     {students.length === 0 ? (
                       <TableRow>
-                        <TableCell colSpan={8} className="py-10 text-center text-slate-500">
+                        <TableCell colSpan={9} className="py-10 text-center text-slate-500">
                           Chưa có thí sinh nào đăng nhập vào phòng {selectedRoom}.
                         </TableCell>
                       </TableRow>
@@ -644,10 +973,20 @@ export default function AdminDashboardPage() {
                           </TableCell>
                           <TableCell className="font-bold text-amber-700">{s.violation_count || 0}</TableCell>
                           <TableCell>
+                            <span className="inline-flex gap-1.5 text-xs font-semibold">
+                              <span className={s.camera_active ? 'text-emerald-600' : 'text-slate-400'}>
+                                {s.camera_active === undefined ? '·' : s.camera_active ? 'Cam ✓' : 'Cam ✗'}
+                              </span>
+                              <span className={s.ai_active ? 'text-emerald-600' : 'text-slate-400'}>
+                                {s.ai_active === undefined ? '·' : s.ai_active ? 'AI ✓' : 'AI ✗'}
+                              </span>
+                            </span>
+                          </TableCell>
+                          <TableCell>
                             <StatusBadge status={s.status} />
                           </TableCell>
                           <TableCell className="font-semibold">
-                            {s.exam_result?.submitted_at ? `${s.exam_result.score}/10` : '—'}
+                            {s.has_submitted || s.exam_result?.submitted_at ? `${s.exam_result?.score ?? 0}/10` : '—'}
                           </TableCell>
                           <TableCell>
                             <div className="flex items-center gap-2">
@@ -658,6 +997,29 @@ export default function AdminDashboardPage() {
                               >
                                 {s.is_locked ? <Unlock className="h-3.5 w-3.5" /> : <Lock className="h-3.5 w-3.5" />}
                                 {s.is_locked ? 'Mở khóa' : 'Khóa'}
+                              </Button>
+                              <Button
+                                size="sm"
+                                variant="ghost"
+                                onClick={() => handleReleaseSession(s)}
+                                title="Giải phóng phiên — cho phép đăng nhập lại"
+                              >
+                                <ShieldOff className="h-3.5 w-3.5" />
+                                Giải phóng
+                              </Button>
+                              <Button
+                                size="sm"
+                                variant="outline"
+                                onClick={() => handleDownloadConfirmation(s)}
+                                disabled={!(s.has_submitted || s.exam_result?.submitted_at)}
+                                title={
+                                  s.has_submitted || s.exam_result?.submitted_at
+                                    ? 'Tải phiếu xác nhận bài làm (PDF)'
+                                    : 'Thí sinh chưa nộp bài'
+                                }
+                              >
+                                <Download className="h-3.5 w-3.5" />
+                                Phiếu xác nhận (PDF)
                               </Button>
                               <Button size="sm" variant="outline" asChild>
                                 <Link
@@ -681,25 +1043,149 @@ export default function AdminDashboardPage() {
           {activeNav === 'questions' && (
             <QuestionBankManager
               roomCode={selectedRoom}
-              questions={questions}
               onQuestionsUpdated={() => loadAllData(selectedRoom)}
               onNotify={(msg) => setFeedbackMsg(msg)}
               openDialog={setDialog}
             />
           )}
 
-          {/* Section 5: Room Management */}
+          {/* Section: Quản trị viên — phòng thi, địa điểm, tài khoản giám thị */}
           {activeNav === 'rooms' && (
-            <RoomManager
-              rooms={roomInfo.available_rooms || ['PHONG1', 'PHONG2']}
-              selectedRoom={selectedRoom}
-              onSelectRoom={setSelectedRoom}
-              onRoomsChanged={(nextRooms) =>
-                setRoomInfo((prev) => ({ ...prev, available_rooms: nextRooms }))
-              }
-              onNotify={(msg) => setFeedbackMsg(msg)}
-              openDialog={setDialog}
-            />
+            <div className="grid grid-cols-1 gap-6">
+              <Card>
+                <CardHeader>
+                  <CardTitle className="flex items-center gap-2 text-base">
+                    <Shield className="h-5 w-5 text-indigo-600" />
+                    Địa Điểm Thi & Tài Khoản Giám Thị / Quản Trị Viên
+                  </CardTitle>
+                  <CardDescription>
+                    Quản trị viên tạo phòng thi, đặt địa điểm và cấp tài khoản giám thị. Giám thị chỉ thấy mục giám sát khi đăng nhập.
+                  </CardDescription>
+                </CardHeader>
+                <CardContent className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+                  <div className="space-y-4">
+                    <div className="space-y-3 rounded-xl border p-4">
+                      <p className="text-sm font-bold text-slate-800">Tạo phòng thi</p>
+                      <div className="grid grid-cols-2 gap-2">
+                        <div className="space-y-1.5">
+                          <Label htmlFor="venue-name">Trường / địa điểm</Label>
+                          <Input id="venue-name" value={venueName}
+                            onChange={(e) => setVenueName(e.target.value)} placeholder="THPT Hải Lăng" />
+                        </div>
+                        <div className="space-y-1.5">
+                          <Label htmlFor="new-room">Số phòng</Label>
+                          <Input id="new-room" inputMode="numeric" value={newRoomNumber}
+                            onChange={(e) => setNewRoomNumber(e.target.value.replace(/[^0-9]/g, ''))} placeholder="3" />
+                        </div>
+                      </div>
+                      <Button type="button" className="w-full" onClick={handleCreateRoom}>
+                        <Plus className="h-4 w-4" /> Tạo phòng {newRoomNumber ? `số ${newRoomNumber}` : 'thi'}
+                      </Button>
+                      <div className="space-y-2 border-t pt-3">
+                        <p className="text-xs font-bold text-slate-600">Phòng đang hoạt động ({rooms.length})</p>
+                        {rooms.length === 0 && <p className="text-xs text-slate-500">Chưa có phòng nào.</p>}
+                        {rooms.map((r) => (
+                          <div key={r.room_code} className="flex items-center justify-between gap-2 rounded-lg bg-slate-50 px-3 py-2 text-xs">
+                            <span className="font-semibold text-slate-800">
+                              {r.venue_name || 'THPT Hải Lăng'} · Phòng {r.room_number || r.room_code}
+                            </span>
+                            <Button size="sm" variant={selectedRoom === r.room_code ? 'secondary' : 'ghost'}
+                              onClick={() => setSelectedRoom(r.room_code)}>
+                              {selectedRoom === r.room_code ? 'Đang xem' : 'Xem'}
+                            </Button>
+                            <Button size="icon" variant="ghost" onClick={() => handleDeleteRoom(r.room_code)}>
+                              <Trash2 className="h-4 w-4 text-red-500" />
+                            </Button>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                    <form onSubmit={handleCreateStaff} className="space-y-3 rounded-xl border p-4">
+                      <p className="text-sm font-bold text-slate-800">Tạo tài khoản mới</p>
+                      <div className="grid grid-cols-2 gap-2">
+                        <div className="space-y-1.5">
+                          <Label htmlFor="staff-user">Tên đăng nhập</Label>
+                          <Input id="staff-user" required value={newStaff.username}
+                            onChange={(e) => setNewStaff({ ...newStaff, username: e.target.value })} />
+                        </div>
+                        <div className="space-y-1.5">
+                          <Label htmlFor="staff-pass">Mật khẩu</Label>
+                          <Input id="staff-pass" required type="password" value={newStaff.password}
+                            onChange={(e) => setNewStaff({ ...newStaff, password: e.target.value })} />
+                        </div>
+                      </div>
+                      <div className="space-y-1.5">
+                        <Label htmlFor="staff-name">Tên hiển thị</Label>
+                        <Input id="staff-name" value={newStaff.display_name}
+                          onChange={(e) => setNewStaff({ ...newStaff, display_name: e.target.value })} />
+                      </div>
+                      <div className="space-y-1.5">
+                        <Label htmlFor="staff-room">Phòng giám sát</Label>
+                        <Select value={newStaff.room_code} onValueChange={(v) => setNewStaff({ ...newStaff, room_code: v })}>
+                          <SelectTrigger id="staff-room"><SelectValue placeholder="Chọn phòng" /></SelectTrigger>
+                          <SelectContent>
+                            {rooms.map((r) => (
+                              <SelectItem key={r.room_code} value={r.room_code}>
+                                {r.venue_name || 'THPT Hải Lăng'} · Phòng {r.room_number || r.room_code}
+                              </SelectItem>
+                            ))}
+                          </SelectContent>
+                        </Select>
+                      </div>
+                      <div className="space-y-1.5">
+                        <Label htmlFor="staff-role">Vai trò</Label>
+                        <Select value={newStaff.role} onValueChange={(v) => setNewStaff({ ...newStaff, role: v })}>
+                          <SelectTrigger id="staff-role"><SelectValue /></SelectTrigger>
+                          <SelectContent>
+                            <SelectItem value="proctor">Giám thị (chỉ giám sát)</SelectItem>
+                            <SelectItem value="admin">Quản trị viên (toàn quyền)</SelectItem>
+                          </SelectContent>
+                        </Select>
+                      </div>
+                      <Button type="submit" className="w-full">
+                        <UserPlus className="h-4 w-4" /> Tạo tài khoản
+                      </Button>
+                    </form>
+                  </div>
+
+                  <div>
+                    <p className="mb-2 text-sm font-bold text-slate-800">Danh sách tài khoản ({staffAccounts.length})</p>
+                    <Table>
+                      <TableHeader>
+                        <TableRow>
+                          <TableHead>Tên đăng nhập</TableHead>
+                          <TableHead>Hiển thị</TableHead>
+                          <TableHead>Nhãn phòng</TableHead>
+                          <TableHead>Vai trò</TableHead>
+                          <TableHead>Xóa</TableHead>
+                        </TableRow>
+                      </TableHeader>
+                      <TableBody>
+                        {staffAccounts.map((acc) => (
+                          <TableRow key={acc.username}>
+                            <TableCell className="font-bold">{acc.username}</TableCell>
+                            <TableCell>{acc.student_name || '—'}</TableCell>
+                            <TableCell className="text-xs">
+                              {acc.role === 'admin' ? 'Quản trị viên' : (acc.room_label || acc.room_code || '—')}
+                            </TableCell>
+                            <TableCell>
+                              <Badge className={acc.role === 'admin' ? 'bg-indigo-100 text-indigo-700' : 'bg-emerald-100 text-emerald-700'}>
+                                {acc.role === 'admin' ? 'Quản trị viên' : 'Giám thị'}
+                              </Badge>
+                            </TableCell>
+                            <TableCell>
+                              <Button size="icon" variant="ghost" onClick={() => handleDeleteStaff(acc.username)}>
+                                <Trash2 className="h-4 w-4 text-red-500" />
+                              </Button>
+                            </TableCell>
+                          </TableRow>
+                        ))}
+                      </TableBody>
+                    </Table>
+                  </div>
+                </CardContent>
+              </Card>
+            </div>
           )}
 
           {/* Section 4: Accounts Management */}
@@ -806,6 +1292,7 @@ export default function AdminDashboardPage() {
                   </Table>
                 </CardContent>
               </Card>
+
             </div>
           )}
         </main>

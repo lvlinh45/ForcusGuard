@@ -31,6 +31,12 @@ const env = {
     AUTH_SECRET: process.env.AUTH_SECRET || 'focusguard_dev_secret_change_me',
     AUTO_LOCK_THRESHOLD: Number(process.env.AUTO_LOCK_THRESHOLD || 5),
     HEARTBEAT_TIMEOUT_MS: Number(process.env.HEARTBEAT_TIMEOUT_MS || 15000),
+    // AI chấm bài trả lời ngắn (tuân thủ API OpenAI chat/completions — dùng được OpenAI hoặc Ollama local)
+    AI_ENABLED: String(process.env.AI_ENABLED || 'false').toLowerCase() === 'true',
+    AI_BASE_URL: (process.env.AI_BASE_URL || 'https://api.openai.com/v1').replace(/\/+$/, ''),
+    AI_API_KEY: process.env.AI_API_KEY || '',
+    AI_MODEL: process.env.AI_MODEL || 'gpt-4o-mini',
+    AI_TIMEOUT_MS: Number(process.env.AI_TIMEOUT_MS || 20000),
     UPLOAD_DIR: path.resolve(
         __dirname,
         '../..',
