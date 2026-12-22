@@ -1088,7 +1088,6 @@ export default function StudentExamPage() {
                 <button
                   type="button"
                   onClick={() => {
-                    setSelectedRoom('PHONG1');
                     setSbd('P1-01');
                     setPassword('111');
                   }}
