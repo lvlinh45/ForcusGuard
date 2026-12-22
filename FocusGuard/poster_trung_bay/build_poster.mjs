@@ -553,7 +553,7 @@ const SHARED_CSS = `
 const LEFT_PANEL_HTML = `
 <section class="panel panel-left">
   <header class="wing-header">
-    <div class="wing-kicker">Phần I • Thực hiện &amp; Nguyên lý</div>
+    <div class="wing-kicker">Thực hiện &amp; Nguyên lý</div>
     <h2 class="wing-heading">Quá Trình Thực Hiện<br/>&amp; Cơ Sở Kỹ Thuật</h2>
   </header>
 
@@ -581,7 +581,7 @@ const LEFT_PANEL_HTML = `
         <div class="step-idx">03</div>
         <div>
           <h4>Máy chủ thời gian thực &amp; Dữ liệu</h4>
-          <p>Xây dựng kênh WebSocket đẩy cảnh báo trước khi ghi cơ sở dữ liệu; phân tách dữ liệu theo mã phòng trên MongoDB, lưu ảnh bằng chứng .jpg cục bộ và tín hiệu nhịp tim 2 giây/lần.</p>
+          <p>Xây dựng kênh WebSocket đẩy cảnh báo trước khi ghi cơ sở dữ liệu; phân tách dữ liệu theo mã phòng trên MongoDB, lưu ảnh bằng chứng .jpg cục bộ và duy trì tín hiệu nhịp tim định kỳ để phát hiện mất kết nối.</p>
         </div>
       </div>
 
@@ -951,15 +951,15 @@ const CENTER_PANEL_HTML = `
       <h3 class="sec-title">VI. Mô hình triển khai tại phòng máy</h3>
       <svg viewBox="0 0 480 270" width="100%" style="display:block; height:auto;" xmlns="http://www.w3.org/2000/svg">
         <!-- Cloud DB -->
-        <path d="M372 40 a16 16 0 0 1 14-24 a22 22 0 0 1 42 4 a15 15 0 0 1 2 30 h-54 a12 12 0 0 1-4-10z" fill="#E6F0FA" stroke="#0D3B66" stroke-width="1.5"/>
-        <text x="401" y="36" text-anchor="middle" font-size="9" font-weight="700" fill="#0D3B66">MongoDB</text>
-        <text x="401" y="47" text-anchor="middle" font-size="8" fill="#334155">Atlas (Internet)</text>
+        <path d="M372 64 a14 14 0 0 1 2 -27 a22 22 0 0 1 40 -10 a18 18 0 0 1 32 12 a14 14 0 0 1 -2 25 z" fill="#E6F0FA" stroke="#0D3B66" stroke-width="1.8" stroke-linejoin="round"/>
+        <text x="410" y="43" text-anchor="middle" font-size="10" font-weight="700" fill="#0D3B66">MongoDB</text>
+        <text x="410" y="55" text-anchor="middle" font-size="8" fill="#334155">Atlas (Internet)</text>
         <!-- Server -->
         <rect x="190" y="14" width="110" height="56" fill="#0D3B66"/>
         <rect x="198" y="22" width="94" height="10" fill="#2A6F97"/>
         <rect x="198" y="36" width="94" height="10" fill="#2A6F97"/>
         <text x="245" y="60" text-anchor="middle" font-size="9" font-weight="700" fill="#FFFFFF">MÁY CHỦ DOCKER</text>
-        <line x1="300" y1="42" x2="372" y2="42" stroke="#0D3B66" stroke-width="1.5" stroke-dasharray="5 3"/>
+        <line x1="300" y1="46" x2="359" y2="46" stroke="#0D3B66" stroke-width="1.5" stroke-dasharray="5 3"/>
         <!-- Proctor PC -->
         <rect x="20" y="14" width="84" height="50" fill="#FFFFFF" stroke="#C26A1B" stroke-width="2"/>
         <rect x="26" y="20" width="72" height="34" fill="#F7EFE4"/>
@@ -987,7 +987,7 @@ const CENTER_PANEL_HTML = `
         </g>
         <text x="240" y="214" text-anchor="middle" font-size="9.4" font-weight="700" fill="#1C252C">MÁY TRẠM THÍ SINH (trình duyệt Chrome/Edge + Webcam, chạy Edge AI)</text>
         <rect x="10" y="226" width="460" height="36" fill="#F7EFE4" stroke="#DFC3A3"/>
-        <text x="240" y="241" text-anchor="middle" font-size="8.8" fill="#1C252C">Mỗi phòng thi một cụm máy chủ độc lập, tách dữ liệu theo mã phòng.</text>
+        <text x="240" y="241" text-anchor="middle" font-size="8.8" fill="#1C252C">Mỗi phòng thi một bản triển khai (container) độc lập, tách dữ liệu theo mã phòng.</text>
         <text x="240" y="254" text-anchor="middle" font-size="8.8" fill="#1C252C">Thí sinh chỉ gửi sự kiện nhẹ (~0,6 KB) về máy chủ, không gửi video.</text>
       </svg>
       <div class="caption"><b>Hình 3:</b> Mô hình triển khai hệ thống trong một phòng máy Tin học <i>(Đồ họa do học sinh tự thiết kế và thực hiện)</i>.</div>
@@ -1067,7 +1067,7 @@ const CENTER_PANEL_HTML = `
 const RIGHT_PANEL_HTML = `
 <section class="panel panel-right">
   <header class="wing-header">
-    <div class="wing-kicker">Phần III • Sản phẩm &amp; Triển vọng</div>
+    <div class="wing-kicker">Sản phẩm &amp; Triển vọng</div>
     <h2 class="wing-heading">Sản Phẩm Hoàn Thiện<br/>&amp; Hướng Phát Triển</h2>
   </header>
 
@@ -1143,10 +1143,10 @@ const RIGHT_PANEL_HTML = `
   <div class="block">
     <h3 class="sec-title">4. Yêu cầu triển khai thực tế</h3>
     <table class="acad-table">
-      <thead><tr><th style="width:34%;">Thành phần</th><th>Yêu cầu tối thiểu</th></tr></thead>
+      <thead><tr><th style="width:34%;">Thành phần</th><th>Cấu hình đã thử nghiệm</th></tr></thead>
       <tbody>
-        <tr><td><b>Máy thí sinh</b></td><td>Core i5 thế hệ 8, RAM 8 GB, webcam 720p, trình duyệt Chrome/Edge</td></tr>
-        <tr><td><b>Máy chủ</b></td><td>Cài Docker, một lệnh khởi chạy, kết nối mạng LAN nội bộ</td></tr>
+        <tr><td><b>Máy thí sinh</b></td><td>Core i5-8250U, RAM 8 GB, webcam 720p, trình duyệt Chrome</td></tr>
+        <tr><td><b>Máy chủ</b></td><td>Docker Compose, một lệnh khởi chạy; mạng LAN nội bộ và kết nối Internet tới CSDL MongoDB Atlas</td></tr>
         <tr><td><b>Chi phí</b></td><td>Dùng phòng máy sẵn có, không cần mua thêm thiết bị</td></tr>
       </tbody>
     </table>
