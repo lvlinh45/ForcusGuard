@@ -826,8 +826,7 @@ export default function AdminDashboardPage() {
                 {schedule?.start_at ? ` · Bắt đầu ${schedule.start_at}` : ' · Chưa đặt lịch (mở ngay)'}
               </CardDescription>
             </CardHeader>
-            (
-              <CardContent className="flex flex-wrap items-end gap-4">
+            <CardContent className="flex flex-wrap items-end gap-4">
               <div className="space-y-1.5">
                 <Label htmlFor="exam-start">Thời điểm phát đề</Label>
                 <Input
@@ -859,8 +858,7 @@ export default function AdminDashboardPage() {
               >
                 Mở ngay (xóa lịch)
               </Button>
-              </CardContent>
-            )
+            </CardContent>
           </Card>
           )}
 
